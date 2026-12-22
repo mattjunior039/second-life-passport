@@ -5,7 +5,7 @@
 
   function stop(text) { $("problem").textContent = text; $("problem").hidden = false; }
   // SLP first: if app.js didn't load, even asking about the others fails.
-  if (typeof SLP === "undefined" || typeof PASS === "undefined" || typeof KEYS === "undefined" || typeof qrcode === "undefined")
+  if (typeof SLP === "undefined" || typeof PASS === "undefined" || typeof REPORT === "undefined" || typeof KEYS === "undefined" || typeof qrcode === "undefined")
     return stop("Part of this page didn't load. Check your connection and reload the page.");
   if (!window.crypto?.subtle || typeof CompressionStream === "undefined")
     return stop("This browser is too old to sign passports. Please update it, or try Chrome or Edge.");
@@ -64,10 +64,10 @@
   function update() {
     $("cycles").disabled = $("noCycles").checked;
     const health = num($("health").value), ready = health > 0 && ($("noCycles").checked || cycles() !== null);
-    const f = ready && SLP.forecast({ health, cycles: cycles() });
+    const o = ready && SLP.outlook(health, cycles());
     $("h").textContent = ready ? `${health}%` : "–";
-    $("fc").className = "forecast " + (ready ? f.status : "");
-    $("fc").textContent = ready ? f.text : "Enter the battery numbers.";
+    $("fc").className = "forecast " + (ready ? o.status : "");
+    $("fc").textContent = ready ? o.text : "Enter the battery numbers.";
   }
   function healthFromCapacities() {
     const full = whole($("full").value), design = whole($("design").value), wrong = Boolean(full && design && SLP.swapped(full, design));
@@ -76,15 +76,26 @@
   }
   for (const id of ["full", "design"]) $(id).addEventListener("input", healthFromCapacities);
 
-  // The Health Check scripts open this page with their numbers after the #, which browsers never send to a server.
-  const sent = new URLSearchParams(location.hash.slice(1));
-  if (sent.has("full") && sent.has("design")) {
-    for (const id of ["model", "serial", "full", "design", "cycles"]) $(id).value = sent.get(id) || "";
-    if ([...$("source").options].some(o => o.value === sent.get("source"))) $("source").value = sent.get("source");
-    $("noCycles").checked = !sent.get("cycles");
-    healthFromCapacities();
+  // Numbers read from the laptop's own report. If the shop changes them afterwards, the passport says "typed in".
+  function use({ model, source, health, cycles: count }) {
+    if (model) $("model").value = model;
+    if ([...$("source").options].some(o => o.value === source)) $("source").value = source;
+    $("health").value = health; $("cycles").value = count ?? ""; $("noCycles").checked = count === null;
     measured = { health: num($("health").value), cycles: cycles(), source: $("source").value };
+    update();
   }
+  $("report").addEventListener("change", async () => {
+    const file = $("report").files[0];
+    $("report").value = "";
+    if (!file) return;
+    let found = null;
+    try { found = REPORT.read(await file.text()); } catch { /* same message as a file we don't know */ }
+    $("wrong").textContent = found ? "" : "We couldn't read that as a battery report. You can type the numbers instead.";
+    if (found) use({ model: found.model.slice(0, 40), source: found.kind === "windows" ? "Windows battery report (powercfg)" : "ChromeOS Diagnostics", health: found.health, cycles: found.cycles });
+  });
+  // "Check a laptop" sends its numbers after the #, which browsers never send to a server.
+  const sent = new URLSearchParams(location.hash.slice(1));
+  if (num(sent.get("health"))) use({ model: sent.get("model"), source: sent.get("source"), health: sent.get("health"), cycles: sent.get("cycles") ? whole(sent.get("cycles")) : null });
   $("serial").addEventListener("change", () => { $("serial").value = lastFour($("serial").value); });
   $("laptop").addEventListener("input", update);
   update();

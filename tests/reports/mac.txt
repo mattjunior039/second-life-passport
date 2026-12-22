@@ -1,0 +1,13 @@
+Power:
+
+    Battery Information:
+
+      Model Information:
+          Serial Number: SAMPLE
+          Device Name: sample
+      Health Information:
+          Cycle Count: 218
+          Condition: Normal
+          Maximum Capacity: 90%
+
+    System Power Settings:

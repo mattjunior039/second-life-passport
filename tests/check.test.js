@@ -13,8 +13,8 @@ test("serial", () => {
 test("battery limits", () => {
   assert.deepEqual(kinds("4F20", 82, 380), ["match"]);
   assert.deepEqual(kinds("4F20", 81.9, 380), ["worse"]);
-  assert.deepEqual(kinds("4F20", 78, 480), ["match"]);
-  assert.deepEqual(kinds("4F20", 77.9, 480), ["worse"]);
+  assert.deepEqual(kinds("4F20", 77, 480), ["match"]);
+  assert.deepEqual(kinds("4F20", 76.9, 480), ["worse"]);
   assert.deepEqual(kinds("4F20", 87, 379), ["battery"]);
   assert.deepEqual(kinds("4F20", 100, 5), ["battery"]);
 });

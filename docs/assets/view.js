@@ -1,7 +1,7 @@
 // Turns a passport into HTML. Everything from the passport goes through esc(): anyone can write one.
 const VIEW = (() => {
-  const { REPLACE_AT, MAX_CYCLES, esc, forecast, contactHref, lastFour } = typeof SLP === "undefined" ? require("./app.js") : SLP;
-  const COLORS = { good: "#128a4b", new: "#128a4b", fair: "#c77700", low: "#c62828", replace: "#c62828" };
+  const { REPLACE_AT, MAX_CYCLES, esc, outlook, contactHref, lastFour } = typeof SLP === "undefined" ? require("./app.js") : SLP;
+  const COLORS = { good: "#128a4b", fair: "#c77700", bad: "#c62828" };
 
   const badge = (level, text) => `<span class="badge ${level}">${text}</span>`;
   const alert = (level, title, text) => `<div class="alert ${level}"><b>${title}</b><br>${text}</div>`;
@@ -29,66 +29,64 @@ const VIEW = (() => {
     }
   }
 
-  function battery(record) {
-    const f = forecast(record);
-    const color = COLORS[f.status] || "#5d6470";
+  const LENOVO = "https://www.lenovo.com/gb/en/solutions/sustainability-solutions/climate-action/certified-refurbishment-services/";
+  // Shared by passports and the check for any laptop.
+  function battery({ health, cycles }, below = "") {
+    const o = outlook(health, cycles);
     return `
-  <section class="card">
-    <h2><span class="ico">🔋</span> Battery</h2>
-    <div class="big">${esc(f.health)}%<small> health</small></div>
-    <div class="bar"><span style="width:${Math.min(100, f.health)}%;background:${color}"></span><i class="mark" style="left:${REPLACE_AT}%"></i></div>
+    <div class="big">${esc(health)}%<small> of its original capacity</small></div>
+    <div class="bar"><span style="width:${Math.min(100, health)}%;background:${COLORS[o.status]}"></span><i class="mark" style="left:${REPLACE_AT}%"></i></div>
     <div class="scale"><span>0%</span><span>Replace at ${REPLACE_AT}%</span><span>100%</span></div>
-    <div class="row" style="margin-top:8px"><span class="k">Charge cycles</span><span class="v">${record.cycles === null ? "Not reported" : esc(record.cycles)}</span></div>
-    <div class="forecast ${f.status}">🔮 ${esc(f.text)}${f.detail ? `<small>${esc(f.detail)}</small>` : ""}</div>
-    <div class="source">${record.typed ? "Typed in by the shop" : "The shop says this came from the Health Check tool"}. Source: ${esc(record.source)}.</div>
-    <details><summary>How is this calculated?</summary>
-      <p>Health = how much energy the battery holds now ÷ how much it held when new. The forecast takes the average wear per charge so far and projects how many charges remain before ${REPLACE_AT}% health or ${MAX_CYCLES} cycles, Lenovo's Certified Refurbished replacement standard. This is an estimate, not a guarantee.</p>
-    </details>
-  </section>`;
+    <div class="row" style="margin-top:8px"><span class="k">Charge cycles</span><span class="v">${cycles === null ? "Not reported" : esc(cycles)}</span></div>
+    ${below}
+    <div class="forecast ${o.status}">${esc(o.text)}</div>
+    <details><summary>Where does this come from?</summary>
+      <p>We read 142 battery reports that people had published online. 28 had enough history to look a year ahead. Most of those batteries lost between 0 and 13 points in that year, and about 3 in 4 stayed in the range we show. It's a rough guide, not a promise.</p>
+      <p>The ${REPLACE_AT}% and ${MAX_CYCLES}-charge lines are where <a href="${LENOVO}" target="_blank" rel="noopener">Lenovo's refurbishment service</a> replaces a battery.</p>
+    </details>`;
   }
 
   const field = (id, label, hint) => `<div><label for="${id}">${label}</label><input id="${id}" autocomplete="off" placeholder="${hint}"></div>`;
 
+  const STEPS = {
+    chromebook: `<li>Open the launcher and search for <b>Diagnostics</b>.</li><li>Read <b>Battery health</b> and <b>Cycle count</b>, or press <b>Session log</b> to save a file.</li>`,
+    windows: `<li>Open <b>Command Prompt</b>, type <span class="code">powercfg /batteryreport</span> and press Enter.</li><li>It tells you where it saved <b>battery-report.html</b>.</li>`,
+    mac: `<li>Hold <b>Option</b>, open the Apple menu and choose <b>System Information</b>.</li><li>Click <b>Power</b>, then select all the text and copy it.</li>`,
+  };
+  const DEVICES = `<option value="chromebook">Chromebook</option><option value="windows">Windows</option><option value="mac">Mac</option>`;
+  const steps = () => Object.keys(STEPS).map(kind => `<ol class="steps" data-for="${kind}" hidden>${STEPS[kind]}</ol>`).join("");
+
   // The buyer's own check. page.js shows the steps and fields for the chosen laptop and compares the numbers.
-  const checkCard = sample => `
+  const checkCard = (record, sample) => `
   <section class="card" id="check" tabindex="-1">
-    <h2><span class="ico">🔎</span> Check this laptop yourself</h2>
-    <p class="says">Read these numbers off the laptop in front of you. Nothing you type leaves this page.</p>
-    <label for="device">What kind of laptop is it?</label>
-    <select id="device"><option value="chromebook">Chromebook</option><option value="windows">Windows</option><option value="mac">Mac</option></select>
-    <ol class="steps" data-for="chromebook">
-      <li><b>Serial number:</b> on the label underneath, next to “S/N”. Or press <b>Alt + V</b> on the sign-in screen.</li>
-      <li><b>Battery:</b> open the launcher, search for <b>Diagnostics</b>, and read <b>Battery health</b> and <b>Cycle count</b>.</li>
-    </ol>
-    <ol class="steps" data-for="windows" hidden>
-      <li><b>Serial number:</b> on the label underneath, next to “S/N”.</li>
-      <li><b>Battery:</b> open <b>Command Prompt</b>, type <span class="code">powercfg /batteryreport</span> and open the file it names. Look under “Installed batteries”. If the cycle count is “-”, leave it blank.</li>
-    </ol>
-    <ol class="steps" data-for="mac" hidden>
-      <li>Hold <b>Option</b>, open the Apple menu and choose <b>System Information</b>.</li>
-      <li><b>Serial number:</b> on the first page. <b>Battery:</b> under <b>Power</b>, read <b>Maximum Capacity</b> and <b>Cycle Count</b>.</li>
-    </ol>
-    <form id="laptop">
-      ${field("serial", "Last 4 of the serial number", "like 7K3P")}
-      <div data-for="chromebook mac">${field("health", "Battery health %", "like 90")}</div>
-      <div class="two" data-for="windows" hidden>${field("design", "Design capacity", "like 45,000 mWh")}${field("full", "Full charge capacity", "like 41,440 mWh")}</div>
-      ${field("cycles", "Cycle count", "like 250")}
-      <button class="btn primary" style="margin-top:14px">Compare with the passport</button>
-    </form>
+    <h2><span class="ico">🔎</span> Is this the same laptop?</h2>
     ${sample ? `<p class="says">No laptop to test? Try a made-up one:</p>
     <div class="two"><button type="button" class="btn" data-try="4F2K,86,392">The right laptop</button><button type="button" class="btn" data-try="9XQ1,62,810">A swapped laptop</button></div>` : ""}
     <div id="findings" aria-live="polite"></div>
-    <p class="says">Also look at the address bar. The address must start with <b>mattjunior039.github.io/second-life-passport</b>.</p>
+    <p class="says"><b>Passport on your phone?</b> Open <b id="address">this site</b> on the laptop, press “Check a laptop”, and scan the code it shows you. Or enter the numbers here. Nothing you enter leaves this page.</p>
+    <label for="device">What kind of laptop is it?</label>
+    <select id="device">${DEVICES}</select>
+    ${steps()}
+    <form id="laptop">
+      ${field("serial", "Last 4 of the serial number (on the label underneath)", "like 7K3P")}
+      <label class="btn file"><input type="file" id="report" accept=".html,.htm,.txt,text/html,text/plain"><span>Open the laptop's battery report<small>It fills in the numbers below</small></span></label>
+      <div data-for="chromebook mac">${field("health", "Battery health %", "like 90")}</div>
+      <div class="two" data-for="windows" hidden>${field("design", "Design capacity", "like 45,000 mWh")}${field("full", "Full charge capacity", "like 41,440 mWh")}</div>
+      ${field("cycles", "Cycle count (leave blank if there isn't one)", "like 250")}
+      <button class="btn primary" style="margin-top:14px">Compare with the passport</button>
+    </form>
   </section>`;
 
   const LEVELS = { red: ["bad", "⛔"], amber: ["warn", "⚠️"], green: ["ok", "✅"], grey: ["grey", "❓"] };
+  const ANSWERS = { red: "Doesn't match this passport", amber: "Look closer before you buy", green: "Matches this passport", grey: "Not enough to tell yet" };
   function findings(list, record, laptop) {
-    const row = (name, passport, seen) => `<div class="row"><span class="k">${name}</span><span class="v">${esc(passport)} → ${esc(seen)}</span></div>`;
-    return list.map(f => `<div class="alert ${LEVELS[f.level][0]}">${LEVELS[f.level][1]} <b>${esc(f.text)}</b></div>`).join("") +
-      `<p class="says">Passport → this laptop</p>` +
+    const row = (name, passport, seen) => `<tr><th scope="row">${name}</th><td>${esc(passport)}</td><td>${esc(seen)}</td></tr>`;
+    const [look, sign] = LEVELS[list[0].level]; // the worst comes first
+    return `<div class="alert ${look}"><b class="answer">${sign} ${ANSWERS[list[0].level]}</b>${list.map(f => `<p>${esc(f.text)}</p>`).join("")}</div>
+    <table class="compare"><tr><th></th><th scope="col">Passport</th><th scope="col">This laptop</th></tr>` +
       row("Serial ends in", record.serial, lastFour(laptop.serial) || "blank") +
       row("Battery health", record.health + "%", laptop.health === null ? "blank" : laptop.health + "%") +
-      row("Charge cycles", record.cycles ?? "not reported", laptop.cycles ?? "blank");
+      row("Charge cycles", record.cycles ?? "not reported", laptop.cycles ?? "blank") + "</table>";
   }
 
   function passport(record, resultHtml, sample = false) {
@@ -99,7 +97,7 @@ const VIEW = (() => {
     const guide = "https://www.ifixit.com/Search?query=" + encodeURIComponent(record.model);
     const repairs = record.repairs.map(r =>
       `<li>${esc(r.text)} ${r.genuine ? '<span class="pill">Genuine part, according to the shop</span>' : ""}</li>`).join("");
-    const checks = record.checks.map(c => `<div class="row"><span class="k">${esc(c)}</span><span class="v">Passed</span></div>`).join("");
+    const checks = record.checks.length ? `<div class="row"><span class="k">Checks it passed, says the shop</span><span class="v">${record.checks.length}</span></div><p class="says">${esc(record.checks.join(", "))}</p>` : "";
 
     return `
   <section class="hero">
@@ -107,8 +105,13 @@ const VIEW = (() => {
     <div class="model">${esc(record.model)}</div>
     <div class="meta">Passport ${esc(record.id)} · signed ${esc(date)} · serial ends in <b>${esc(record.serial)}</b></div>
   </section>
-  ${battery(record)}
-  ${checkCard(sample)}
+  <div class="duo">
+  <section class="card">
+    <h2><span class="ico">🔋</span> Battery</h2>
+    ${battery(record)}
+    <div class="source">${record.typed ? "Typed in by the shop" : "The shop says this came from the laptop's own report"}. Source: ${esc(record.source)}.</div>
+  </section>
+  ${checkCard(record, sample)}
   <section class="card">
     <h2><span class="ico">🔒</span> Data wipe</h2>
     <div class="row"><span class="k">Previous owner's data</span><span class="v">The shop says it was erased</span></div>
@@ -133,13 +136,15 @@ const VIEW = (() => {
     <div class="actions">
       ${contact ? `<a class="btn" href="${esc(contact)}" target="_blank" rel="noopener"><span class="ico">🙋</span><span>Ask the repair desk<small>${esc(record.contact)}</small></span></a>` : ""}
       <a class="btn" href="${esc(guide)}" target="_blank" rel="noopener"><span class="ico">🔋</span><span>Battery getting weak?<small>Find a repair guide on iFixit</small></span></a>
-      <a class="btn" href="https://www.lenovo.com/us/en/sustainability-product-recycling/" target="_blank" rel="noopener"><span class="ico">♻️</span><span>Done with it for good?<small>Lenovo's recycling page</small></span></a>
     </div>
-  </section>`;
+  </section>
+  </div>`;
   }
 
   const swapped = () => alert("warn", "Full charge capacity is much higher than design capacity.", "Did the two numbers get swapped?");
 
-  return { result, passport, findings, swapped };
+  const notReport = () => alert("warn", "We couldn't read that as a battery report.", "Check the steps, or type the numbers instead.");
+
+  return { result, passport, findings, swapped, notReport, battery, steps, DEVICES };
 })();
 if (typeof module !== "undefined") module.exports = VIEW;

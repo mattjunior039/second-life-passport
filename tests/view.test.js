@@ -21,17 +21,19 @@ test("a passport only repeats what the shop says", () => {
   const html = VIEW.passport(REC, "");
   assert.doesNotMatch(html, /measured, not typed|verified|Read directly/i);
   assert.match(html, /The shop says it was erased/); assert.match(html, /Typed in by the shop/);
-  assert.match(VIEW.passport({ ...REC, typed: false }, ""), /The shop says this came from the Health Check tool/);
+  assert.match(VIEW.passport({ ...REC, typed: false }, ""), /The shop says this came from the laptop's own report/);
   assert.doesNotMatch(html, /Genuine part/); assert.match(html, /mailto:desk@school\.org/);
 });
-test("no cycle count means no forecast", () => {
-  const html = VIEW.passport({ ...REC, cycles: null }, "");
-  assert.match(html, /not reported/i); assert.doesNotMatch(html, /school year/);
-  assert.match(VIEW.passport({ ...REC, cycles: null, health: 70 }, ""), /should be replaced/);
+test("the outlook is a range we measured, not a date", () => {
+  assert.match(SLP.outlook(87, 380).text, /74% to 87%/); assert.match(SLP.outlook(87, null).text, /74% to 87%/);
+  assert.equal(SLP.outlook(79.9, 10).status, "bad"); assert.equal(SLP.outlook(90, 751).status, "bad"); assert.equal(SLP.outlook(80, 750).status, "fair"); assert.equal(SLP.outlook(90, null).status, "good");
+  assert.match(SLP.outlook(104, null).text, /to 100%/);
+  assert.match(VIEW.passport({ ...REC, cycles: null }, ""), /not reported/i); assert.doesNotMatch(VIEW.passport(REC, ""), /school year/);
 });
-test("a worn battery with 0 cycles is not called like-new", () => {
-  assert.equal(SLP.forecast({ health: 85, cycles: 0 }).status, "unknown");
-  assert.equal(SLP.forecast({ health: 99, cycles: 0 }).status, "new");
+test("one overall answer comes first, then the reasons", () => {
+  const list = [{ level: "red", kind: "serial", text: "A" }, { level: "amber", kind: "used", text: "B" }];
+  const html = VIEW.findings(list, REC, { serial: "9XQ1", health: 62, cycles: 810 });
+  assert.equal((html.match(/class="alert/g) || []).length, 1); assert.match(html, /Doesn't match[\s\S]*A[\s\S]*B/);
 });
 test("results use the agreed wording", () => {
   const text = (kind, name) => VIEW.result({ level: "x", kind, name }, { record: { shop: "B Desk" }, code: "K7QF-2M9X-R4TD" });

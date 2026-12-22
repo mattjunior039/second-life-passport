@@ -5,12 +5,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repair Station · Second Life Passport</title>
+<link rel="icon" href="../assets/icon.svg">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
 <div class="topbar"><div class="wrap wide">
-  <div class="logo">SL</div>
-  <div class="brand">Second Life Passport · Repair Station<small>Sign a passport for a laptop you fixed</small></div>
+  <a class="logo" href="../" aria-label="Second Life Passport home">SL</a>
+  <div class="brand"><a href="../">Second Life Passport</a><small>Repair Station</small></div>
 </div></div>
 
 <main class="wrap wide">
@@ -45,13 +46,14 @@
       </div>
 
       <h2 class="next"><span class="ico">🔋</span> Battery</h2>
-      <p class="says"><a href="../health-check/">Health Check</a> shows where to find these numbers.</p>
+      <label class="btn file"><input type="file" id="report" accept=".html,.htm,.txt,text/html,text/plain"><span>Open the laptop's battery report<small>From Windows or a Chromebook. It fills in the numbers below</small></span></label>
+      <p class="says"><a href="../health-check/">Check a laptop</a> shows how to get the report, and works with Macs too.</p>
       <label for="source">Where the numbers came from</label>
       <select id="source">
         <option>ChromeOS Diagnostics</option>
         <option>Windows battery report (powercfg)</option>
         <option>Lenovo Vantage</option>
-        <option>macOS battery controller</option>
+        <option>macOS System Information</option>
       </select>
       <div class="two">
         <div><label for="health">Health %</label><input id="health" inputmode="decimal"></div>
@@ -87,7 +89,7 @@
 
     <div>
       <div class="card">
-        <h2><span class="ico">🔮</span> Forecast</h2>
+        <h2><span class="ico">🔋</span> What buyers will see</h2>
         <div class="big" id="h">–</div>
         <div class="forecast" id="fc">Enter the battery numbers.</div>
       </div>
@@ -102,6 +104,7 @@
 
 <script src="../assets/vendor/qrcode.js"></script>
 <script src="../assets/app.js"></script>
+<script src="../assets/report.js"></script>
 <script src="../assets/passport.js"></script>
 <script src="../assets/keys.js"></script>
 <script src="page.js"></script>

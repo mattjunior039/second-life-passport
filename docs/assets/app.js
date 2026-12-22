@@ -1,36 +1,21 @@
 // Shared logic for Second Life Passport (static, no backend).
 const SLP = (() => {
-  const REPLACE_AT = 80;           // Lenovo Certified Refurbished replaces batteries under 80% health
+  const REPLACE_AT = 80;           // Lenovo's Certified Refurbishment Services replace batteries under 80% health
   const MAX_CYCLES = 750;          // ...or over 750 cycles
-  const CHARGES_PER_SCHOOL_YEAR = 180;
 
   function healthFrom(battery) {
     if (battery.design && battery.full) return Math.round((battery.full / battery.design) * 1000) / 10;
     return Number(battery.health);
   }
 
-  // Simple linear wear model: average wear per cycle so far, projected to the 80% threshold.
-  function forecast(battery) {
-    const health = healthFrom(battery);
-    const cycles = battery.cycles === null ? null : Number(battery.cycles) || 0; // null: this laptop doesn't report them
-    if (!(health > 0)) return { health, status: "unknown", text: "Battery health not measured." };
-    if (health < REPLACE_AT || cycles > MAX_CYCLES) {
-      return { health, cycles, status: "replace", years: 0,
-        text: `Below Lenovo's replacement standard (${REPLACE_AT}% / ${MAX_CYCLES} cycles). Battery should be replaced before reuse.` };
-    }
-    if (cycles === null) return { health, cycles, status: "unknown", text: "No forecast, because this laptop doesn't report charge cycles." };
-    const wearPerCycle = cycles > 0 ? Math.max((100 - health) / cycles, 0.005) : null;
-    if (!wearPerCycle && health < 95) return { health, cycles, status: "unknown", text: "Not enough charge history to forecast." };
-    if (!wearPerCycle) return { health, cycles, status: "new", text: "Like-new battery. Not enough charge history to forecast yet." };
-    const cyclesByHealth = (health - REPLACE_AT) / wearPerCycle;
-    const cyclesLeft = Math.max(0, Math.min(cyclesByHealth, MAX_CYCLES - cycles));
-    const years = cyclesLeft / CHARGES_PER_SCHOOL_YEAR;
-    const rounded = Math.max(0.5, Math.round(years * 2) / 2);
-    const status = years >= 2 ? "good" : years >= 1 ? "fair" : "low";
-    const yearsText = years > 6 ? "6+ school years" : `${rounded} school year${rounded === 1 ? "" : "s"}`;
-    return { health, cycles, status, years, cyclesLeft: Math.round(cyclesLeft),
-      text: `About ${yearsText} before it needs a new battery`,
-      detail: `${Math.round(cyclesLeft)} more full charges until it reaches ${REPLACE_AT}% health or ${MAX_CYCLES} cycles, at about one charge per school day.` };
+  // In 28 published battery reports with over a year of history, most batteries lost 0 to 13 points in a year.
+  // Each laptop's own trend, or its charge count, didn't predict that any better.
+  const LOST_IN_A_YEAR = 13;
+  function outlook(health, cycles) {
+    if (health < REPLACE_AT) return { status: "bad", text: `Below ${REPLACE_AT}%, so expect to need a new battery.` };
+    if (cycles > MAX_CYCLES) return { status: "bad", text: `Over ${MAX_CYCLES} charges, so expect to need a new battery.` };
+    const best = Math.min(100, Math.round(health));
+    return { status: health >= 90 ? "good" : "fair", text: `A year from now: probably ${best - LOST_IN_A_YEAR}% to ${best}%.` };
   }
 
   function siteRoot() {
@@ -68,6 +53,6 @@ const SLP = (() => {
     return { svg: code.createSvgTag({ cellSize: 4, margin: 16, scalable: true }), squares: code.getModuleCount() };
   }
 
-  return { REPLACE_AT, MAX_CYCLES, healthFrom, forecast, siteRoot, esc, num, whole, swapped, lastFour, contactHref, qr };
+  return { REPLACE_AT, MAX_CYCLES, healthFrom, outlook, siteRoot, esc, num, whole, swapped, lastFour, contactHref, qr };
 })();
 if (typeof module !== "undefined") module.exports = SLP;

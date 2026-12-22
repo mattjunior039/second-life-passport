@@ -1,8 +1,8 @@
 // Compares a passport with the numbers a buyer reads off the laptop.
 const CHECK = (() => {
   const { lastFour } = typeof SLP === "undefined" ? require("./app.js") : SLP;
-  const TOOL_DIFFERENCE = 5;      // points; one Mac battery read 87.6% and 90.0% on the same day
-  const WEAR_PER_CYCLE = 0.04;    // points; about 20 points over 500 cycles
+  const TOOL_DIFFERENCE = 5;      // points; in 136 published reports, 9 in 10 moved less than this over two months
+  const WEAR_PER_CYCLE = 0.07;    // points; typical of 40 published battery reports with 50 or more cycles
   const MOST_WEAR = 5;            // points; heavy use must never excuse a bad battery
   const NORMAL_USE = 100;         // charges between signing and selling
 

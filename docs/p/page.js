@@ -6,7 +6,7 @@ window.addEventListener("hashchange", function () { location.reload(); });
   function say(title, text) { app.innerHTML = '<div class="alert warn" style="margin-top:28px"><b>' + title + "</b><br>" + text + "</div>"; }
 
   // SLP first: if app.js didn't load, even asking about the others fails.
-  if (typeof SLP === "undefined" || typeof PASS === "undefined" || typeof CHECK === "undefined" || typeof VIEW === "undefined") {
+  if (typeof SLP === "undefined" || typeof PASS === "undefined" || typeof CHECK === "undefined" || typeof REPORT === "undefined" || typeof VIEW === "undefined") {
     say("Part of this page didn't load.", "Check your connection and reload the page.");
     return;
   }
@@ -20,16 +20,27 @@ window.addEventListener("hashchange", function () { location.reload(); });
     return res.json();
   }
 
+  // The last passport opened here, so a code from the laptop's screen can be compared with it. Kept on this phone for a day.
+  var LAST = "second-life-passport", DAY = 86400000;
+  function remember(payload) { try { payload ? localStorage.setItem(LAST, JSON.stringify({ payload: payload, at: Date.now() })) : localStorage.removeItem(LAST); } catch (e) { /* storage is off: typing still works */ } }
+  function recall() { try { var last = JSON.parse(localStorage.getItem(LAST)); return Date.now() - last.at < DAY ? last.payload : null; } catch (e) { return null; } }
+
   var hash = new URLSearchParams(location.hash.slice(1));
   var id = new URLSearchParams(location.search).get("id");
-  var opened;
-  if (hash.get("s")) {
-    opened = await PASS.open(hash.get("s").replace(/[^\w-]+$/, "")); // chat apps can add a full stop
-  } else if (hash.get("d")) {
+  var sent = /^([0-9A-Z]{4})_(\d+(?:\.\d+)?)_(\d*)$/.exec(hash.get("c") || "");
+  var payload = null, opened;
+  if (hash.get("d")) {
     opened = { state: "unsigned" }; // passports made before December 2026
   } else {
-    try { opened = await PASS.open((await load("passports.json"))[id]); }
-    catch (e) { say("We couldn't load this passport.", "Check your connection and reload the page."); return; }
+    if (hash.get("s")) payload = hash.get("s").replace(/[^\w-]+$/, ""); // chat apps can add a full stop
+    else if (hash.has("c")) {
+      payload = recall();
+      if (!sent || !payload) { say("Scan the passport's label first.", "Then scan the code on the laptop's screen again, with this same phone."); return; }
+    } else {
+      try { payload = (await load("passports.json"))[id]; }
+      catch (e) { say("We couldn't load this passport.", "Check your connection and reload the page."); return; }
+    }
+    opened = await PASS.open(payload);
   }
 
   var shops = null;
@@ -37,7 +48,8 @@ window.addEventListener("hashchange", function () { location.reload(); });
 
   var verdict = PASS.verdict(opened, shops);
   var result = VIEW.result(verdict, opened);
-  app.innerHTML = verdict.level === "red" ? '<section class="hero">' + result + "</section>" : VIEW.passport(opened.record, result, id === "SLP-0042" && !hash.get("s"));
+  app.innerHTML = verdict.level === "red" ? '<section class="hero">' + result + "</section>" : VIEW.passport(opened.record, result, !hash.has("s") && !sent && opened.state === "signed" && opened.record.id === "SLP-0042");
+  remember(verdict.level === "red" ? null : payload);
   if (verdict.level === "red") return;
 
   // The buyer's check
@@ -50,17 +62,43 @@ window.addEventListener("hashchange", function () { location.reload(); });
   function showDevice() {
     each("#check [data-for]", function (part) { part.hidden = part.dataset.for.split(" ").indexOf(byId("device").value) < 0; });
   }
+  byId("address").textContent = SLP.siteRoot().replace(/^https?:\/\//, "");
   byId("device").addEventListener("change", showDevice);
+  byId("device").value = /Windows/.test(opened.record.source) ? "windows" : /mac/i.test(opened.record.source) ? "mac" : "chromebook";
+  showDevice();
 
+  function box(name) { return byId(name).closest("[data-for]"); }
   function compare() {
-    var windows = byId("device").value === "windows", full = SLP.whole(byId("full").value), design = SLP.whole(byId("design").value);
+    var windows = box("health").hidden, full = SLP.whole(byId("full").value), design = SLP.whole(byId("design").value);
     if (windows && full && design && SLP.swapped(full, design)) { byId("findings").innerHTML = VIEW.swapped(); return; }
     var laptop = {
       serial: byId("serial").value,
       health: !windows ? SLP.num(byId("health").value) : full && design ? SLP.healthFrom({ full: full, design: design }) : null,
       cycles: SLP.whole(byId("cycles").value)
     };
+    answer(laptop);
+  }
+  function answer(laptop) {
     byId("findings").innerHTML = VIEW.findings(CHECK.compare(opened.record, laptop), opened.record, laptop);
+    byId("check").scrollIntoView({ behavior: "smooth" });
+  }
+  // Puts numbers from a report or the laptop's screen into the form. They come as a health %, so Windows shows that box too.
+  function fill(health, cycles) {
+    box("health").hidden = false; box("full").hidden = true;
+    byId("health").value = health; byId("cycles").value = cycles === null ? "" : cycles;
+  }
+  byId("report").addEventListener("change", async function () {
+    var file = byId("report").files[0], found = null;
+    byId("report").value = "";
+    if (!file) return;
+    try { found = REPORT.read(await file.text()); } catch (e) { /* same message as a file we don't know */ }
+    if (!found) { byId("findings").innerHTML = VIEW.notReport(); return; }
+    fill(found.health, found.cycles);
+    if (byId("serial").value.trim()) compare(); else byId("serial").focus();
+  });
+  if (sent) {
+    byId("serial").value = sent[1]; fill(Number(sent[2]), sent[3] ? Number(sent[3]) : null);
+    answer({ serial: sent[1], health: Number(sent[2]), cycles: sent[3] ? Number(sent[3]) : null });
   }
   byId("laptop").addEventListener("submit", function (event) { event.preventDefault(); compare(); });
   each("[data-try]", function (button) {

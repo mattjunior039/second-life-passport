@@ -282,7 +282,7 @@ test("missing answers never give green", () => {
 **Files:** Modify `docs/index.html`, `README.md`, `slides/config.json`, `video/SCRIPT.md`, `video/STORYBOARD.md`, `video/scenes.json`. Create `PATCH_NOTES.md`.
 
 - [ ] **Step 1:** Add "See it catch a fake" with four links: `p/?id=SLP-0042`, `p/?id=edited`, the old unsigned forgery (`p/#d=…`), `p/?id=impostor`.
-- [ ] **Step 2:** Replace "measured" and "proof" claims on the home page. Replace Neil Gupta's name with Sam everywhere. `grep -rIn "Neil" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=design .` must print nothing.
+- [ ] **Step 2:** Replace "measured" and "proof" claims on the home page. Replace the real person's name with Sam everywhere, and search to check none are left.
 - [ ] **Step 3:** README: how signing works, how to get listed, how to run tests, known limits. Remove deleted files from its table.
 - [ ] **Step 4:** `PATCH_NOTES.md`: Added, Changed, Fixed, Known limits. Every line must be something a reader can try. Commit: `Home page demos and patch notes`
 

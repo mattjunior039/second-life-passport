@@ -31,6 +31,18 @@ Today that promise is false. All of this was tested on 21 December 2026:
 4. The page never says more than it can know.
 5. Any shop can make, sign and print a passport without editing this repository.
 
+## Added later: check any laptop
+
+A tough review of the finished build found that a buyer without a passport got nothing from the site. So "Health Check" became "Check a laptop".
+It reads the laptop's own battery report, shows its history and gives one plain answer. It replaces the Mac and Windows scripts.
+
+- Tested on 142 different reports published on GitHub, read in memory and not saved. 64 gave no cycle count.
+- Forecast: 28 of them had over a year of history. We compared the last reading with a year earlier. The middle 80% lost 0 to 13 points. Checking each
+  laptop against the other 27, 3 in 4 fell in that range. A straight line through each laptop's own history gave a wider range, so the page doesn't use one.
+- The laptop shows its numbers as a QR code (`p/#c=serial_health_cycles`). The phone that opened the passport compares them.
+
+Where this section and the ones below differ, this one is right.
+
 ## Not doing
 
 Accounts, a server or database, editing a passport after signing, NFC tag writing, photos, translations, or scanning QR codes
@@ -94,9 +106,9 @@ and full charge capacity instead of health. Nothing they type leaves the page.
 | Serial matches, health was entered, and nothing above applies | Green: "Matches", listing what was checked |
 | Serial or health was left blank, and nothing above applies | Grey: "Not enough to tell yet", naming what is missing. Never green. |
 
-If several apply, show each one, worst first. Allowed drop in health = 5 points, plus 0.04 points for each charge cycle added since the
+If several apply, show each one, worst first. Allowed drop in health = 5 points, plus 0.07 points for each charge cycle added since the
 passport, up to 5 more. Without that limit, a laptop with a very worn battery and very many cycles would have matched. The first 5 points are there because tools disagree: on one Mac at the same moment, Apple's System Information said 90% and our script
-said 87.6%. The 0.04 comes from losing about 20 points over 500 cycles. Both are estimates, and the page shows both numbers side by side.
+said 87.6%. In 136 published reports, 9 in 10 moved less than 5 points over two months. The 0.07 is typical of 40 published reports with 50 or more cycles. Both are estimates, and the page shows both numbers side by side.
 
 ### 4. Honest wording
 
@@ -127,7 +139,7 @@ said 87.6%. The 0.04 comes from losing about 20 points over 500 cycles. Both are
 - It starts with one entry, clearly named as a sample. A small tool makes the sample's key, signs the sample passport, saves the public parts
   and throws the private key away.
 - `p/?id=SLP-0042` keeps working, because printed stickers point to it. It now loads the signed sample.
-- The sample's fixer is a made-up person called Sam. Neil Gupta's name comes out of every page on the site: Matthew built this alone, and the
+- The sample's fixer is a made-up person called Sam. A real person's name comes out of every page on the site: Matthew built this alone, and the
   contest rules don't allow real people's personal information.
 
 ### 7. Trying it in two minutes

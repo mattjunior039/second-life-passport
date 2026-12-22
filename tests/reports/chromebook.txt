@@ -1,0 +1,27 @@
+=== System === 
+--- System Info ---
+Snapshot Time: Dec 15, 2026, 4:43:48 PM Pacific Standard Time
+Board Name: sample
+Marketing Name: Lenovo 100e Chromebook Gen 3
+CpuModel Name: Sample CPU
+Total Memory (kib): 3911476
+Thread Count:  2
+Cpu Max Clock Speed (kHz):  2800000
+Version: 131.0.6778.96
+Has Battery: true
+
+--- Battery Charge Status ---
+Battery State: 1
+Power Source: 1
+Power Time: 2h 11m
+Current Now (mA): 911
+Chage Now (mAh): 2500
+
+--- Battery Health ---
+Charge Full Now (mAh): 3190
+Charge Full Design (mAh): 3667
+Cycle Count: 392
+Wear Percentage: 87
+
+--- Memory Usage ---
+Total Memory (kib): 3911476

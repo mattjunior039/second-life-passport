@@ -10,8 +10,8 @@ const SHOP = "Sample Repair Desk (demo)";
 const record = {
   id: "SLP-0042", serial: "4F2K", model: "Lenovo 100e Chromebook Gen 3", date: "2026-12-21", health: 87, cycles: 380,
   source: "ChromeOS Diagnostics", typed: true, wipe: "ChromeOS Powerwash", shop: SHOP, fixer: "Sam", contact: "",
-  repairs: [{ text: "Fixed two sticking keys and tested every key", genuine: true }, { text: "Tightened the loose left hinge", genuine: false }],
-  checks: PASS.CHECKS, note: "This is a sample. The laptop, its numbers and Sam are made up. Try the check below.",
+  repairs: [{ text: "Replaced the keyboard and tested every key", genuine: true }, { text: "Tightened the loose left hinge", genuine: false }],
+  checks: PASS.CHECKS, note: "This is a sample. The laptop, its numbers and Sam are made up.",
 };
 
 (async () => {
@@ -30,5 +30,9 @@ const record = {
 
   const shops = fs.existsSync(file("shops.json")) ? JSON.parse(fs.readFileSync(file("shops.json"), "utf8")) : [];
   save("shops.json", [{ name: SHOP, keys: [await PASS.publicKey(shopKeys)] }, ...shops.filter(s => s.name !== SHOP)]);
+  // A code to scan straight from the home page. Uses the browser's own library, so it matches the site's other codes.
+  const code = require("../docs/assets/app.js").qr("https://mattjunior039.github.io/second-life-passport/p/?id=SLP-0042");
+  fs.writeFileSync(path.join(__dirname, "..", "docs", "assets", "sample-code.svg"), code.svg + "\n");
+
   save("passports.json", { "SLP-0042": real, edited, impostor });
 })();

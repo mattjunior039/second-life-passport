@@ -29,7 +29,7 @@ test("the pages explain themselves before any script runs", () => {
 });
 test("the home page doesn't say which passports are fake", () => {
   const home = read("index.html"), quiz = home.slice(home.indexOf('id="quiz"'), home.indexOf("</section>", home.indexOf('id="quiz"')));
-  assert.equal((quiz.match(/class="btn/g) || []).length, 3); assert.doesNotMatch(quiz, /made up|changed|edited after|not signed|borrowed/i);
+  assert.equal((quiz.match(/class="offer"/g) || []).length, 3); assert.doesNotMatch(quiz, /made up|changed|edited after|not signed|borrowed/i);
 });
 test("every link and picture on a page exists", () => {
   for (const page of ["", "p", "create", "health-check", "sticker"]) for (const [, url] of read(path.join(page, "index.html")).matchAll(/(?:href|src)="([^"#?:]+)(?:[#?][^"]*)?"/g)) {

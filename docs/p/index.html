@@ -2,22 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16181d">
 <title>Second Life Passport</title>
 <link rel="icon" href="../assets/icon.svg">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-<div class="topbar"><div class="wrap wide">
-  <a class="logo" href="../" aria-label="Second Life Passport home">SL</a>
-  <div class="brand"><a href="../">Second Life Passport</a><small>Passport</small></div>
-</div></div>
+<header class="nav"><div class="wrap">
+  <a class="home" href="../" aria-label="Second Life Passport home"><img src="../assets/icon.svg" alt=""><span>Second Life Passport</span></a>
+  <a href="../health-check/">Check a laptop</a>
+  <a href="../create/">Sign a passport</a>
+</div></header>
 
-<main class="wrap wide" id="app"><p style="padding:40px 0;color:#5d6470">Loading passport… If this message stays, reload the page or try a newer browser.</p></main>
-<p class="says" style="text-align:center"><a href="../">← Back to start</a></p>
-<footer>Second Life Passport is a student prototype. Not affiliated with or endorsed by Lenovo.</footer>
+<main id="app"><p class="wrap says" style="padding-block:40px">Loading passport… If this message stays, reload the page or try a newer browser.</p></main>
+<footer><div class="wrap"><a href="../">Back to start</a><br>Second Life Passport is a student prototype. Not affiliated with or endorsed by Lenovo.</div></footer>
 
 <script src="../assets/app.js"></script>
 <script src="../assets/passport.js"></script>

@@ -2,26 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Check a laptop · Second Life Passport</title>
 <link rel="icon" href="../assets/icon.svg">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-<div class="topbar"><div class="wrap wide">
-  <a class="logo" href="../" aria-label="Second Life Passport home">SL</a>
-  <div class="brand"><a href="../">Second Life Passport</a><small>Check a laptop</small></div>
-</div></div>
-<main class="wrap wide">
-  <section class="hero">
-    <h1 class="model">What is this laptop hiding?</h1>
-    <p class="meta">Most laptops keep notes on their own battery. Open them here to see how worn it is. You don't need a passport, and nothing you open leaves this page.</p>
-  </section>
+<header class="nav"><div class="wrap">
+  <a class="home" href="../" aria-label="Second Life Passport home"><img src="../assets/icon.svg" alt=""><span>Second Life Passport</span></a>
+  <a href="../health-check/" aria-current="page">Check a laptop</a>
+  <a href="../create/">Sign a passport</a>
+</div></header>
+<main>
+  <section class="band"><div class="wrap">
+    <h1>What is this laptop hiding?</h1>
+    <p>Most laptops keep notes on their own battery. Open them here to see how worn it is. You don't need a passport, and nothing you open leaves this page.</p>
+  </div></section>
+  <div class="wrap">
   <div id="problem" class="alert warn">Loading… If this message stays, reload the page or try a newer browser.</div>
   <div class="duo" id="tool" hidden>
-    <section class="card">
-      <h2><span class="ico">1</span> Get the battery report</h2>
+    <section class="panel">
+      <h2>1. Get the battery report</h2>
       <label for="device">What kind of laptop is it?</label>
       <select id="device"></select>
       <div id="steps"></div>
@@ -37,26 +39,31 @@
       </details>
       <p class="says">Make the report yourself, on the laptop you want to buy. A seller could send you one from a better laptop.</p>
     </section>
-    <section class="card" id="result" tabindex="-1">
-      <h2><span class="ico">2</span> See how worn it is</h2>
-      <p class="says">No laptop nearby? See what a report looks like:</p>
-      <button type="button" class="btn primary" id="sample">Open a sample report</button>
+    <section class="panel" id="result" tabindex="-1">
+      <h2>2. See how worn it is</h2>
+      <div class="empty">
+        <p>Open a report and you'll see how much of the battery is left, how fast it wore down, and what to ask the seller.</p>
+        <svg viewBox="0 0 560 190" aria-hidden="true" fill="none"><path d="M0 1H560M0 189H560" stroke="#c6d1e0" stroke-width="2"/><path d="M0 95H560" stroke="#47597a" stroke-width="2" stroke-dasharray="6 6"/><path d="M2 14C120 22 180 44 260 60S420 104 556 150" stroke="#a9c6ec" stroke-width="5" stroke-linecap="round"/></svg>
+        <p>No laptop nearby? Try it with a made-up one.</p>
+        <button type="button" class="btn" id="sample">Open a sample report</button>
+      </div>
     </section>
-    <section class="card" id="match" hidden>
-      <h2><span class="ico">3</span> Compare it with its passport</h2>
+    <section class="panel" id="match" hidden>
+      <h2>3. Compare it with its passport</h2>
       <p class="says">Scan the passport's label with your phone first. Then enter this laptop's serial number and scan the code below with the same phone.</p>
       <label for="serial">Last 4 of the serial number</label>
       <input id="serial" placeholder="like 7K3P">
       <p class="says">It's on the label underneath, next to “S/N”. On a Chromebook you can also press <b>Alt + V</b> on the sign-in screen.</p>
       <div id="code" class="qrbox" aria-live="polite" hidden></div>
     </section>
-    <section class="card" id="shop" hidden>
-      <h2><span class="ico">🏫</span> Did you fix this laptop?</h2>
+    <section class="panel" id="shop" hidden>
+      <h2>Did you fix this laptop?</h2>
       <a class="btn" id="station" href="../create/"><span>Sign a passport with these numbers<small>For repair shops and school repair desks</small></span></a>
     </section>
   </div>
+  </div>
 </main>
-<footer>Second Life Passport is a student prototype. Not affiliated with or endorsed by Lenovo.</footer>
+<footer><div class="wrap">Second Life Passport is a student prototype. Not affiliated with or endorsed by Lenovo.</div></footer>
 
 <script src="../assets/vendor/qrcode.js"></script>
 <script src="../assets/app.js"></script>

@@ -1,31 +1,34 @@
 // Turns a passport into HTML. Everything from the passport goes through esc(): anyone can write one.
 const VIEW = (() => {
   const { REPLACE_AT, MAX_CYCLES, esc, outlook, contactHref, lastFour } = typeof SLP === "undefined" ? require("./app.js") : SLP;
-  const COLORS = { good: "#128a4b", fair: "#c77700", bad: "#c62828" };
+  const COLORS = { good: "#0a7a42", fair: "#e08a00", bad: "#b3231b" };
 
-  const badge = (level, text) => `<span class="badge ${level}">${text}</span>`;
-  const alert = (level, title, text) => `<div class="alert ${level}"><b>${title}</b><br>${text}</div>`;
+  // Drawn, not emoji, so they look the same on every phone. Each has its own shape, so colour is never the only sign.
+  const SHAPES = {
+    ok: '<circle cx="12" cy="12" r="10.5"/><path d="M7 12.5l3.4 3.4L17 9"/>',
+    warn: '<path d="M12 2.5L22.5 21h-21z"/><path d="M12 9.5v5.2M12 17.8v.1"/>',
+    bad: '<path d="M8 1.8h8L22.2 8v8L16 22.2H8L1.8 16V8z"/><path d="M8.3 8.3l7.4 7.4M15.7 8.3l-7.4 7.4"/>',
+    grey: '<circle cx="12" cy="12" r="10.5"/><path d="M9 9.2a3 3 0 1 1 4.3 2.7c-.9.5-1.3 1-1.3 2M12 17.3v.1"/>',
+  };
+  const icon = look => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SHAPES[look]}</svg>`;
+  const verdictBand = (look, title, ...lines) => `<section class="verdict ${look}"><div class="wrap">${icon(look)}<div><h1>${title}</h1>${lines.map(l => `<p>${l}</p>`).join("")}</div></div></section>`;
+  const alert = (level, title, text) => `<div class="alert ${level}"><b>${title}</b><p>${text}</p></div>`;
   const DONT_RELY = `Don't rely on it. You can still <a href="../health-check/">check the laptop yourself</a>.`;
 
   // What the buyer sees first: who signed this, if anyone.
   function result(verdict, opened) {
     const shop = esc(opened?.record?.shop), code = esc(opened?.code);
-    const unconfirmed = `<p class="says">Not confirmed: what the shop says</p>`;
     switch (verdict.kind) {
-      case "listed": return badge("ok", `✅ Signed by ${esc(verdict.name)}`) +
-        `<p class="says">We know this shop, and nothing changed since it signed. It could still be wrong, so <button type="button" class="link" data-go-check>check the laptop yourself</button>.</p>`;
-      case "unlisted": return badge("warn", "⚠️ We don't know this shop") +
-        alert("warn", `It calls itself “${shop}”.`, `Find the shop's phone number or website yourself and ask for its code. It should be <b class="code">${code}</b>. Don't use a contact from this page or the label.`) + unconfirmed;
-      case "nolist": return badge("warn", "⚠️ Signed, but we couldn't check the shop list") +
-        alert("warn", `It calls itself “${shop}”.`, "Check your connection and reload the page.") + unconfirmed;
-      case "impostor": return badge("bad", "⛔ Wrong signature") +
-        alert("bad", "This uses the name of a shop we know, but that shop didn't sign it.", DONT_RELY);
-      case "changed": return badge("bad", "⛔ Changed or cut off") +
-        alert("bad", "This passport was changed or cut off after it was signed.", `Scan the label again. If you still see this, don't rely on it. You can still <a href="../health-check/">check the laptop yourself</a>.`);
-      case "unsigned": return badge("bad", "⛔ Not signed") +
-        alert("bad", "Nobody signed this. Anyone could have made it.", DONT_RELY);
-      default: return badge("bad", "This passport can't be read") +
-        alert("bad", "The link was damaged or cut off, or it isn't a passport.", "Scan the label again, or ask the seller for a new link.");
+      case "listed": return verdictBand("ok", `Signed by ${esc(verdict.name)}`,
+        `We know this shop, and nothing changed since it signed. It could still be wrong, so <button type="button" class="link" data-go-check>check the laptop yourself</button>.`);
+      case "unlisted": return verdictBand("warn", "We don't know this shop",
+        `It calls itself “${shop}”. Find the shop's phone number or website yourself and ask for its code. It should be <b class="code">${code}</b>. Don't use a contact from this page or the label.`, "Not confirmed: what the shop says below.");
+      case "nolist": return verdictBand("warn", "Signed, but we couldn't check the shop list",
+        `It calls itself “${shop}”. Check your connection and reload the page.`, "Not confirmed: what the shop says below.");
+      case "impostor": return verdictBand("bad", "Wrong signature", `This uses the name of a shop we know, but that shop didn't sign it. ${DONT_RELY}`);
+      case "changed": return verdictBand("bad", "Changed or cut off", `This passport was changed or cut off after it was signed. Scan the label again. If you still see this, don't rely on it. You can still <a href="../health-check/">check the laptop yourself</a>.`);
+      case "unsigned": return verdictBand("bad", "Not signed", `Nobody signed this. Anyone could have made it. ${DONT_RELY}`);
+      default: return verdictBand("bad", "This passport can't be read", "The link was damaged or cut off, or it isn't a passport. Scan the label again, or ask the seller for a new link.");
     }
   }
 
@@ -36,8 +39,8 @@ const VIEW = (() => {
     return `
     <div class="big">${esc(health)}%<small> of its original capacity</small></div>
     <div class="bar"><span style="width:${Math.min(100, health)}%;background:${COLORS[o.status]}"></span><i class="mark" style="left:${REPLACE_AT}%"></i></div>
-    <div class="scale"><span>0%</span><span>Replace at ${REPLACE_AT}%</span><span>100%</span></div>
-    <div class="row" style="margin-top:8px"><span class="k">Charge cycles</span><span class="v">${cycles === null ? "Not reported" : esc(cycles)}</span></div>
+    <div class="scale"><span>0%</span><span class="at">Replace at ${REPLACE_AT}%</span><span>100%</span></div>
+    <div class="row" style="margin-top:14px"><span class="k">Charge cycles</span><span class="v">${cycles === null ? "Not reported" : esc(cycles)}</span></div>
     ${below}
     <div class="forecast ${o.status}">${esc(o.text)}</div>
     <details><summary>Where does this come from?</summary>
@@ -59,8 +62,8 @@ const VIEW = (() => {
 
   // The buyer's own check. page.js shows the steps and fields for the chosen laptop and compares the numbers.
   const checkCard = (record, sample) => `
-  <section class="card" id="check" tabindex="-1">
-    <h2><span class="ico">🔎</span> Is this the same laptop?</h2>
+  <section class="panel beside" id="check" tabindex="-1">
+    <h2>Is this the same laptop?</h2>
     ${sample ? `<p class="says">No laptop to test? Try a made-up one:</p>
     <div class="two"><button type="button" class="btn" data-try="4F2K,86,392">The right laptop</button><button type="button" class="btn" data-try="9XQ1,62,810">A swapped laptop</button></div>` : ""}
     <div id="findings" aria-live="polite"></div>
@@ -74,16 +77,16 @@ const VIEW = (() => {
       <div data-for="chromebook mac">${field("health", "Battery health %", "like 90")}</div>
       <div class="two" data-for="windows" hidden>${field("design", "Design capacity", "like 45,000 mWh")}${field("full", "Full charge capacity", "like 41,440 mWh")}</div>
       ${field("cycles", "Cycle count (leave blank if there isn't one)", "like 250")}
-      <button class="btn primary" style="margin-top:14px">Compare with the passport</button>
+      <button class="btn primary">Compare with the passport</button>
     </form>
   </section>`;
 
-  const LEVELS = { red: ["bad", "⛔"], amber: ["warn", "⚠️"], green: ["ok", "✅"], grey: ["grey", "❓"] };
+  const LEVELS = { red: "bad", amber: "warn", green: "ok", grey: "grey" };
   const ANSWERS = { red: "Doesn't match this passport", amber: "Look closer before you buy", green: "Matches this passport", grey: "Not enough to tell yet" };
   function findings(list, record, laptop) {
     const row = (name, passport, seen) => `<tr><th scope="row">${name}</th><td>${esc(passport)}</td><td>${esc(seen)}</td></tr>`;
-    const [look, sign] = LEVELS[list[0].level]; // the worst comes first
-    return `<div class="alert ${look}"><b class="answer">${sign} ${ANSWERS[list[0].level]}</b>${list.map(f => `<p>${esc(f.text)}</p>`).join("")}</div>
+    const look = LEVELS[list[0].level]; // the worst comes first
+    return `<div class="alert ${look}"><b class="answer">${icon(look)}${ANSWERS[list[0].level]}</b>${list.map(f => `<p>${esc(f.text)}</p>`).join("")}</div>
     <table class="compare"><tr><th></th><th scope="col">Passport</th><th scope="col">This laptop</th></tr>` +
       row("Serial ends in", record.serial, lastFour(laptop.serial) || "blank") +
       row("Battery health", record.health + "%", laptop.health === null ? "blank" : laptop.health + "%") +
@@ -93,52 +96,46 @@ const VIEW = (() => {
   function passport(record, resultHtml, sample = false) {
     const when = new Date(record.date + "T12:00");
     const date = isNaN(when) ? "" : when.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
-    const initials = (record.fixer || record.shop).split(/\s+/).map(s => [...s][0]).join("").slice(0, 2).toUpperCase();
     const contact = contactHref(record.contact);
     const guide = "https://www.ifixit.com/Search?query=" + encodeURIComponent(record.model);
     const repairs = record.repairs.map(r =>
-      `<li>${esc(r.text)} ${r.genuine ? '<span class="pill">Genuine part, according to the shop</span>' : ""}</li>`).join("");
+      `<li>${esc(r.text)}${r.genuine ? "<small>Genuine part, according to the shop</small>" : ""}</li>`).join("");
     const checks = record.checks.length ? `<div class="row"><span class="k">Checks it passed, says the shop</span><span class="v">${record.checks.length}</span></div><p class="says">${esc(record.checks.join(", "))}</p>` : "";
 
-    return `
-  <section class="hero">
-    ${resultHtml}
-    <div class="model">${esc(record.model)}</div>
-    <div class="meta">Passport ${esc(record.id)} · signed ${esc(date)} · serial ends in <b>${esc(record.serial)}</b></div>
-  </section>
-  <div class="duo">
-  <section class="card">
-    <h2><span class="ico">🔋</span> Battery</h2>
-    ${battery(record)}
-    <div class="source">${record.typed ? "Typed in by the shop" : "The shop says this came from the laptop's own report"}. Source: ${esc(record.source)}.</div>
-  </section>
-  ${checkCard(record, sample)}
-  <section class="card">
-    <h2><span class="ico">🔒</span> Data wipe</h2>
-    <div class="row"><span class="k">Previous owner's data</span><span class="v">The shop says it was erased</span></div>
-    <div class="row"><span class="k">Method</span><span class="v">${esc(record.wipe)}</span></div>
-    <div class="row"><span class="k">Passport date</span><span class="v">${esc(date)}</span></div>
-  </section>
-  ${repairs || checks ? `
-  <section class="card">
-    <h2><span class="ico">🛠️</span> Repairs and checks</h2>
-    ${repairs ? `<ul class="timeline">${repairs}</ul>` : ""}
-    ${checks}
-  </section>` : ""}
-  <section class="card">
-    <h2><span class="ico">✍️</span> From the shop</h2>
-    ${record.note ? `<p class="note">“${esc(record.note)}”</p>` : ""}
-    <div class="signer"><div class="avatar">${esc(initials)}</div>
-      <div><b>${esc(record.fixer || record.shop)}</b><span>${esc(record.fixer ? record.shop : "")}</span></div></div>
-  </section>
-
-  <section class="card">
-    <h2><span class="ico">🤝</span> If something goes wrong</h2>
-    <div class="actions">
-      ${contact ? `<a class="btn" href="${esc(contact)}" target="_blank" rel="noopener"><span class="ico">🙋</span><span>Ask the repair desk<small>${esc(record.contact)}</small></span></a>` : ""}
-      <a class="btn" href="${esc(guide)}" target="_blank" rel="noopener"><span class="ico">🔋</span><span>Battery getting weak?<small>Find a repair guide on iFixit</small></span></a>
+    return `${resultHtml}
+  <div class="wrap duo">
+  <article class="label-sheet">
+    <header><h2 style="font-size:1.9rem;margin:0">${esc(record.model)}</h2></header>
+    <div class="cells">
+      <div><span>Serial ends in</span><b>${esc(record.serial)}</b></div>
+      <div><span>Signed</span><b>${esc(date)}</b></div>
+      <div><span>Passport</span><b>${esc(record.id)}</b></div>
     </div>
-  </section>
+    <section>
+      <h2>Battery</h2>
+      ${battery(record)}
+      <p class="source">${record.typed ? "Typed in by the shop" : "The shop says this came from the laptop's own report"}. Source: ${esc(record.source)}.</p>
+    </section>
+    ${repairs || checks ? `<section>
+      <h2>Repairs and checks</h2>
+      ${repairs ? `<ul class="repairs">${repairs}</ul>` : ""}
+      ${checks}
+    </section>` : ""}
+    <section>
+      <h2>Previous owner's data</h2>
+      <p>The shop says it was erased. Method: <b>${esc(record.wipe)}</b></p>
+    </section>
+    <section>
+      <h2>From the shop</h2>
+      ${record.note ? `<p class="note">“${esc(record.note)}”</p>` : ""}
+      <p><b>${esc(record.fixer || record.shop)}</b>${record.fixer ? `, ${esc(record.shop)}` : ""}</p>
+      <div class="actions" style="margin-top:16px">
+        ${contact ? `<a class="btn" href="${esc(contact)}" target="_blank" rel="noopener">Ask the repair desk</a>` : ""}
+        <a class="btn" href="${esc(guide)}" target="_blank" rel="noopener">Find a battery guide on iFixit</a>
+      </div>
+    </section>
+  </article>
+  ${checkCard(record, sample)}
   </div>`;
   }
 
@@ -150,10 +147,10 @@ const VIEW = (() => {
     ["b", "Seller B is the honest one. The lowest battery number was the only one we could trust."],
     ["c", "Seller C's laptop doesn't exist. In November, this site showed the same link as “Erased &amp; verified”."],
   ]);
-  const seller = who => SELLERS.has(who) ? `<div class="alert grey"><b>What was going on?</b><p>${SELLERS.get(who)}</p><p><a href="../#quiz">See the other sellers</a></p></div>` : "";
+  const seller = who => SELLERS.has(who) ? `<div class="wrap" style="padding-top:12px"><div class="alert grey"><b>What was going on?</b><p>${SELLERS.get(who)}</p><p><a href="../#quiz">See the other sellers</a></p></div></div>` : "";
 
   const notReport = () => alert("warn", "We couldn't read that as a battery report.", "Check the steps, or type the numbers instead.");
 
-  return { result, passport, findings, swapped, notReport, seller, battery, steps, DEVICES };
+  return { result, passport, findings, swapped, notReport, seller, battery, steps, icon, DEVICES };
 })();
 if (typeof module !== "undefined") module.exports = VIEW;

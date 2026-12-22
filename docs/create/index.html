@@ -2,23 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Repair Station · Second Life Passport</title>
 <link rel="icon" href="../assets/icon.svg">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-<div class="topbar"><div class="wrap wide">
-  <a class="logo" href="../" aria-label="Second Life Passport home">SL</a>
-  <div class="brand"><a href="../">Second Life Passport</a><small>Repair Station</small></div>
-</div></div>
+<header class="nav"><div class="wrap">
+  <a class="home" href="../" aria-label="Second Life Passport home"><img src="../assets/icon.svg" alt=""><span>Second Life Passport</span></a>
+  <a href="../health-check/">Check a laptop</a>
+  <a href="../create/" aria-current="page">Sign a passport</a>
+</div></header>
 
-<main class="wrap wide">
+<main>
+  <section class="band"><div class="wrap">
+    <h1>Sign a passport for a laptop you fixed</h1>
+    <p>Fill in what you did, sign it, and print the label. Buyers can see that it came from you and that nobody changed it.</p>
+  </div></section>
+  <div class="wrap">
   <div id="problem" class="alert warn">Loading… If this message stays, reload the page or try a newer browser.</div>
 
-  <section class="card" id="shop" hidden>
-    <h2><span class="ico">🏫</span> Your repair shop</h2>
+  <section class="panel" id="shop" style="margin-top:28px" hidden>
+    <h2>Your repair shop</h2>
     <p class="says">Do this once. Your browser makes a key that signs your passports, and keeps it on this computer. If you clear this browser's data, the key is gone and you'll need a new one.</p>
     <form id="shopForm" autocomplete="off">
       <div class="two">
@@ -31,21 +37,23 @@
     </form>
   </section>
 
-  <section class="card" id="signer" hidden>
-    <h2><span class="ico">🏫</span> Signing as</h2>
-    <p><b id="signerName"></b> · shop code <b class="code" id="signerCode"></b> · <button type="button" class="link" id="editShop">Change name or contact</button></p>
+  <section class="panel" id="signer" style="margin-top:28px" hidden>
+    <h2>Signing as</h2>
+    <p><b id="signerName"></b>, shop code <b class="code" id="signerCode"></b>. <button type="button" class="link" id="editShop">Change name or contact</button></p>
     <p class="says" id="listing"></p>
   </section>
 
-  <div class="grid" id="station" hidden>
-    <form id="laptop" class="card" autocomplete="off">
-      <h2><span class="ico">💻</span> Laptop</h2>
+  <div class="duo" id="station" hidden>
+    <form id="laptop" class="label-sheet" autocomplete="off">
+      <section>
+      <h2>Laptop</h2>
       <div class="two">
         <div><label for="model">Model</label><input id="model" maxlength="40"></div>
-        <div><label for="serial">Serial number (we keep the last 4)</label><input id="serial"></div>
+        <div><label for="serial">Serial (we keep the last 4)</label><input id="serial"></div>
       </div>
-
-      <h2 class="next"><span class="ico">🔋</span> Battery</h2>
+      </section>
+      <section>
+      <h2>Battery</h2>
       <label class="btn file"><input type="file" id="report" accept=".html,.htm,.txt,text/html,text/plain"><span>Open the laptop's battery report<small>From Windows or a Chromebook. It fills in the numbers below</small></span></label>
       <p class="says"><a href="../health-check/">Check a laptop</a> shows how to get the report, and works with Macs too.</p>
       <label for="source">Where the numbers came from</label>
@@ -66,18 +74,22 @@
           <div><label for="full">Full charge capacity</label><input id="full"></div>
         </div>
       </details>
-
-      <h2 class="next"><span class="ico">🛠️</span> Repairs (up to 4)</h2>
+      </section>
+      <section>
+      <h2>Repairs (up to 4)</h2>
       <div id="repairs"></div>
-
-      <h2 class="next"><span class="ico">✅</span> Checks it passed</h2>
+      </section>
+      <section>
+      <h2>Checks it passed</h2>
       <div id="checks" class="two"></div>
-
-      <h2 class="next"><span class="ico">🔒</span> Data wipe</h2>
+      </section>
+      <section>
+      <h2>Data wipe</h2>
       <label for="wipe">How the last owner's data was erased</label>
       <input id="wipe" maxlength="40" placeholder="like ChromeOS Powerwash">
-
-      <h2 class="next"><span class="ico">✍️</span> From you</h2>
+      </section>
+      <section>
+      <h2>From you</h2>
       <label for="fixer">Your first name (optional)</label>
       <input id="fixer" maxlength="30">
       <label for="note">Note to the next owner (optional, 140 characters)</label>
@@ -85,21 +97,24 @@
 
       <p class="wrong" id="wrong" role="alert"></p>
       <button class="btn primary">Sign passport</button>
+      </section>
     </form>
 
-    <div>
-      <div class="card">
-        <h2><span class="ico">🔋</span> What buyers will see</h2>
-        <div class="big" id="h">–</div>
+    <div class="stack beside">
+      <div class="panel">
+        <h2>What buyers will see</h2>
+        <div class="big" id="h"></div>
         <div class="forecast" id="fc">Enter the battery numbers.</div>
       </div>
-      <div class="card" id="out" aria-live="polite">
-        <h2><span class="ico">🏷️</span> Passport</h2>
+      <div class="panel" id="out" aria-live="polite">
+        <h2>Passport</h2>
         <p class="says">Your signed passport will show up here.</p>
       </div>
     </div>
   </div>
+  </div>
 </main>
+<footer><div class="wrap">Second Life Passport is a student prototype. Not affiliated with or endorsed by Lenovo.</div></footer>
 <div id="label" aria-hidden="true"></div>
 
 <script src="../assets/vendor/qrcode.js"></script>

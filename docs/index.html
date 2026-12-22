@@ -2,46 +2,79 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Second Life Passport</title>
 <link rel="icon" href="assets/icon.svg">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<div class="topbar"><div class="wrap wide">
-  <div class="logo">SL</div>
-  <div class="brand">Second Life Passport<small>Don't trust it. Check it.</small></div>
-</div></div>
-<main class="wrap wide">
-  <section class="front">
+<header class="nav"><div class="wrap">
+  <a class="home" href="./" aria-label="Second Life Passport home"><img src="assets/icon.svg" alt=""><span>Second Life Passport</span></a>
+  <a href="health-check/">Check a laptop</a>
+  <a href="create/">Sign a passport</a>
+</div></header>
+<main>
+  <section class="front"><div class="wrap">
     <div>
       <h1>Check a used laptop before you buy it.</h1>
-      <p class="lead">Most laptops keep notes on their own battery. Open them here and see how worn it really is, whatever the seller says.</p>
-      <a class="btn primary" href="health-check/">Check a laptop</a>
-      <p class="says">Works for Windows, Chromebook and Mac. Nothing to install, and nothing leaves your browser.</p>
+      <p>Most laptops keep notes on their own battery. Open them here and see how worn it really is, whatever the seller says.</p>
+      <a class="btn" href="health-check/">Check a laptop</a>
+      <p class="after">Works for Windows, Chromebook and Mac. Nothing to install, and nothing leaves your browser.</p>
     </div>
-    <a class="tag" href="p/?id=SLP-0042">
-      <img src="assets/sample-code.svg" alt="Code for the sample passport">
-      <span><b>Lenovo 100e</b><br>Repaired and checked<br>Scan before you buy</span>
-    </a>
-  </section>
-  <section class="card" id="quiz">
-    <h2><span class="ico">🕵️</span> Which of these would you buy?</h2>
+    <svg class="under" viewBox="0 0 760 520" role="img" aria-label="The underside of a laptop on a repair mat. A passport label with a code to scan is stuck next to the maker's plate, which shows the serial number.">
+      <g transform="rotate(-5 380 260)">
+        <rect x="118" y="6" width="120" height="22" rx="8" fill="#5c6a82"/><rect x="502" y="6" width="120" height="22" rx="8" fill="#5c6a82"/>
+        <rect x="20" y="18" width="720" height="476" rx="30" fill="#b9c3d2" stroke="#7d8ba3" stroke-width="2"/>
+        <rect x="42" y="40" width="676" height="432" rx="18" fill="#c9d1dd" stroke="#97a4b9" stroke-width="2"/>
+        <g fill="#56647c"><rect x="212" y="54" width="7" height="46" rx="3.5"/><rect x="229" y="54" width="7" height="46" rx="3.5"/><rect x="246" y="54" width="7" height="46" rx="3.5"/><rect x="263" y="54" width="7" height="46" rx="3.5"/><rect x="280" y="54" width="7" height="46" rx="3.5"/><rect x="297" y="54" width="7" height="46" rx="3.5"/><rect x="314" y="54" width="7" height="46" rx="3.5"/><rect x="331" y="54" width="7" height="46" rx="3.5"/><rect x="348" y="54" width="7" height="46" rx="3.5"/><rect x="365" y="54" width="7" height="46" rx="3.5"/><rect x="382" y="54" width="7" height="46" rx="3.5"/><rect x="399" y="54" width="7" height="46" rx="3.5"/><rect x="416" y="54" width="7" height="46" rx="3.5"/><rect x="433" y="54" width="7" height="46" rx="3.5"/><rect x="450" y="54" width="7" height="46" rx="3.5"/><rect x="467" y="54" width="7" height="46" rx="3.5"/><rect x="484" y="54" width="7" height="46" rx="3.5"/><rect x="501" y="54" width="7" height="46" rx="3.5"/></g>
+        <g fill="#3d4a61"><rect x="78" y="58" width="74" height="16" rx="8"/><rect x="608" y="58" width="74" height="16" rx="8"/><rect x="78" y="438" width="74" height="16" rx="8"/><rect x="608" y="438" width="74" height="16" rx="8"/></g>
+        <g transform="translate(64 120) rotate(20)"><circle r="9" fill="#8e9bb0" stroke="#5c6a82" stroke-width="1.5"/><path d="M-5 0H5M0-5V5" stroke="#3d4a61" stroke-width="2.4" stroke-linecap="round"/></g><g transform="translate(696 120) rotate(65)"><circle r="9" fill="#8e9bb0" stroke="#5c6a82" stroke-width="1.5"/><path d="M-5 0H5M0-5V5" stroke="#3d4a61" stroke-width="2.4" stroke-linecap="round"/></g><g transform="translate(64 392) rotate(40)"><circle r="9" fill="#8e9bb0" stroke="#5c6a82" stroke-width="1.5"/><path d="M-5 0H5M0-5V5" stroke="#3d4a61" stroke-width="2.4" stroke-linecap="round"/></g><g transform="translate(696 392) rotate(10)"><circle r="9" fill="#8e9bb0" stroke="#5c6a82" stroke-width="1.5"/><path d="M-5 0H5M0-5V5" stroke="#3d4a61" stroke-width="2.4" stroke-linecap="round"/></g><g transform="translate(380 452) rotate(30)"><circle r="9" fill="#8e9bb0" stroke="#5c6a82" stroke-width="1.5"/><path d="M-5 0H5M0-5V5" stroke="#3d4a61" stroke-width="2.4" stroke-linecap="round"/></g>
+        <g transform="translate(352 196)">
+          <rect width="226" height="146" rx="8" fill="#eef2f7" stroke="#97a4b9" stroke-width="1.5"/>
+          <g fill="#0f2340" font-size="15"><text x="16" y="30" font-weight="700" font-size="17">Lenovo 100e</text><text x="16" y="52">Sample plate</text>
+          <text x="16" y="84" font-size="13">S/N</text><text x="46" y="84" font-weight="700" font-size="16">PF3A</text><text x="98" y="84" font-weight="700" font-size="16">4F2K</text></g>
+          <g transform="translate(16 104) scale(2.1 1)" fill="#0f2340"><rect x="0" width="5.1" height="26"/><rect x="7.6" width="3.4" height="26"/><rect x="13.499999999999998" width="6.8" height="26"/><rect x="22.8" width="1.7" height="26"/><rect x="30.400000000000002" width="3.4" height="26"/><rect x="36.300000000000004" width="1.7" height="26"/><rect x="42.2" width="5.1" height="26"/><rect x="49.800000000000004" width="3.4" height="26"/><rect x="60.800000000000004" width="1.7" height="26"/><rect x="65.0" width="3.4" height="26"/><rect x="70.89999999999999" width="5.1" height="26"/><rect x="80.19999999999999" width="1.7" height="26"/></g>
+          <rect x="91" y="65" width="56" height="27" rx="5" fill="none" stroke="#1a57a6" stroke-width="2.5"/>
+        </g>
+        <g transform="translate(-22 -2)"><a class="stuck" href="p/?id=SLP-0042" aria-label="Open the sample passport">
+          <rect x="106" y="146" width="236" height="284" rx="10" fill="#0f2340" opacity=".18" transform="translate(3 6)"/>
+          <rect x="106" y="146" width="236" height="284" rx="10" fill="#fff"/>
+          <image href="assets/sample-code.svg" x="118" y="152" width="212" height="212"/>
+          <g fill="#0f2340" text-anchor="middle"><text x="224" y="384" font-size="20" font-weight="700">Second Life Passport</text><text x="224" y="410" font-size="16">Scan before you buy</text></g>
+        </a></g>
+      </g>
+    </svg>
+  </div></section>
+  <section class="part" id="quiz"><div class="wrap">
+    <h2>Which of these would you buy?</h2>
     <p class="says">Some repaired laptops come with a passport, like the label above. Three sellers show you theirs. Pick one, then open it to see if you were right.</p>
-    <div class="three stack">
-      <a class="btn" href="p/?id=edited&amp;seller=a"><span>Seller A<small>Lenovo 100e, 99% battery, 380 charges. “Same as new.”</small></span></a>
-      <a class="btn" href="p/?id=SLP-0042&amp;seller=b"><span>Seller B<small>Lenovo 100e, 87% battery, 380 charges. “Used, but fixed up.”</small></span></a>
-      <a class="btn" href="p/?seller=c#d=zZVA9TwMxDP0rVhaWKyodkOhKx7YglQ0h5Lu4JOLuHNk-2lPV_46DmCBT_PK-4kvIMazDYfu8ePATmjBwpN6hLRbjApbQIDLpeGNA56zmHKHjJG3WRPGdRydvqIPVcnXvby2akcxhfQmJsLcU1nfLZRO6uetJfWiC8iQduewxCQ_0dIBNxo-R1XKntQKhTvLP-9qEUy5UnQeyxLX4nr5IoMLRhRGN_iiECmbx3Nc375Co-_y9H_OZpHqNOFTRnluOc_0c93XeYaTFVEATF0dH_rF-SVmhoGphMTihgs2eDXk09l0RYIxCqtCi3NZ85xvXddTMRH3xyOv1Gw"><span>Seller C<small>100% battery, 1 charge. “Barely touched, and wiped clean.”</small></span></a>
+    <div class="offers">
+      <a class="offer" href="p/?id=edited&amp;seller=a">
+        <span class="name">Seller A <span>380 charges</span></span>
+        <span class="what"><b class="big">99%<small> battery</small></b><br>“Same as new.”</span>
+        <span class="open">Open their passport</span>
+      </a>
+      <a class="offer" href="p/?id=SLP-0042&amp;seller=b">
+        <span class="name">Seller B <span>380 charges</span></span>
+        <span class="what"><b class="big">87%<small> battery</small></b><br>“Used, but fixed up.”</span>
+        <span class="open">Open their passport</span>
+      </a>
+      <a class="offer" href="p/?seller=c#d=zZVA9TwMxDP0rVhaWKyodkOhKx7YglQ0h5Lu4JOLuHNk-2lPV_46DmCBT_PK-4kvIMazDYfu8ePATmjBwpN6hLRbjApbQIDLpeGNA56zmHKHjJG3WRPGdRydvqIPVcnXvby2akcxhfQmJsLcU1nfLZRO6uetJfWiC8iQduewxCQ_0dIBNxo-R1XKntQKhTvLP-9qEUy5UnQeyxLX4nr5IoMLRhRGN_iiECmbx3Nc375Co-_y9H_OZpHqNOFTRnluOc_0c93XeYaTFVEATF0dH_rF-SVmhoGphMTihgs2eDXk09l0RYIxCqtCi3NZ85xvXddTMRH3xyOv1Gw">
+        <span class="name">Seller C <span>1 charge</span></span>
+        <span class="what"><b class="big">100%<small> battery</small></b><br>“Barely touched, and wiped clean.”</span>
+        <span class="open">Open their passport</span>
+      </a>
     </div>
-  </section>
-  <section class="card">
-    <h2><span class="ico">🏫</span> Do you fix laptops?</h2>
-    <p class="says">Sign a passport for each one and print its label. Buyers can see who signed it and that nobody changed it since.</p>
-    <a class="btn" href="create/">Sign a passport</a>
-  </section>
-  <p class="says">A signature shows who made a passport, not that they told the truth. That's why the buyer checks the laptop too.</p>
-  <footer>Student prototype, started for the KnoPro × Lenovo “Second Life, Smarter Tech” Challenge. Not affiliated with or endorsed by Lenovo.</footer>
+  </div></section>
+  <section class="part shops"><div class="wrap">
+    <div>
+      <h2>Do you fix laptops?</h2>
+      <p class="says">Sign a passport for each one and print its label. Buyers can see who signed it and that nobody changed it since. A signature shows who made a passport, not that they told the truth, so the buyer checks the laptop too.</p>
+    </div>
+    <a class="btn primary" href="create/">Sign a passport</a>
+  </div></section>
 </main>
+<footer><div class="wrap">Student prototype, started for the KnoPro × Lenovo “Second Life, Smarter Tech” Challenge. Not affiliated with or endorsed by Lenovo.</div></footer>
 </body>
 </html>

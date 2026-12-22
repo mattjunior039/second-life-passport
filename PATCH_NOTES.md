@@ -24,6 +24,7 @@ The starting point is commit `3ab4950`. Everything below was added after it. You
 
 ## Changed
 
+- **A new look on every page.** It's based on the underside of a laptop on a repair bench. Green, yellow and red now only ever mean a result, and each has its own shape, so colour is never the only sign. In November, red was also the colour of our logo and buttons.
 - **The battery forecast now comes from real batteries.** "About 4 school years" was our own guess. We read 142 battery reports that people had published on GitHub and used the 28 with enough history to look back a year. Most of those batteries lost 0 to 13 points, so the page now shows a range. About 3 in 4 stayed inside it. [See the numbers](design/battery-study.md).
 - **The page says only what it knows.** "Erased & verified" is now "The shop says it was erased". "Measured, not typed" is now "Typed in by the shop", or "The shop says this came from the laptop's own report".
 - **Fakes show no claims.** If a passport was changed or never signed, the page hides its battery and repair details.

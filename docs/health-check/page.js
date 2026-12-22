@@ -49,14 +49,14 @@
     laptop = found;
     const { status } = SLP.outlook(found.health, found.cycles, found.service), long = found.history.length > 1;
     const [look, words, ask] = {
-      good: ["ok", "✅ Healthy battery", "Ask why they're selling it, and check the screen, keys and ports yourself."],
-      fair: ["warn", "⚠️ Some wear", "Ask how long it really lasts on one charge."],
-      bad: ["bad", "⛔ Worn battery", "Ask for a new battery, or for money off to pay for one."],
+      good: ["ok", "Healthy battery", "Ask why they're selling it, and check the screen, keys and ports yourself."],
+      fair: ["warn", "Some wear", "Ask how long it really lasts on one charge."],
+      bad: ["bad", "Worn battery", "Ask for a new battery, or for money off to pay for one."],
     }[status];
     $("wrong").textContent = "";
-    $("result").innerHTML = `<h2><span class="ico">2</span> See how worn it is</h2>
+    $("result").innerHTML = `<h2>2. See how worn it is</h2>
       ${sample ? `<p class="says"><b>This is a made-up sample.</b> Open a report in step 1 to check a real laptop.</p>` : ""}
-      <div class="alert ${look}"><b class="answer">${words}</b><p>${ask}</p></div>
+      <div class="alert ${look}"><b class="answer">${VIEW.icon(look)}${words}</b><p>${ask}</p></div>
       ${VIEW.battery(found, `${long ? `<h3>Its history</h3><div id="chart"></div>` : ""}${story(REPORT.change(found.history))}`)}
       ${long ? `<details><summary>See the history as a table</summary><div class="scroll"><table class="compare"><tr><th scope="col">Week ending</th><th scope="col">Health</th></tr>${
         found.history.map(h => `<tr><td>${esc(h.date)}</td><td>${h.health}%</td></tr>`).join("")}</table></div></details>` : ""}

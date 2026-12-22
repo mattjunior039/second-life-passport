@@ -65,7 +65,7 @@
     $("cycles").disabled = $("noCycles").checked;
     const health = num($("health").value), ready = health > 0 && ($("noCycles").checked || cycles() !== null);
     const o = ready && SLP.outlook(health, cycles());
-    $("h").textContent = ready ? `${health}%` : "–";
+    $("h").textContent = ready ? `${health}%` : "";
     $("fc").className = "forecast " + (ready ? o.status : "");
     $("fc").textContent = ready ? o.text : "Enter the battery numbers.";
   }
@@ -131,7 +131,7 @@
     try { qr = SLP.qr(link); } catch { qr = { squares: Infinity }; } // the library throws when text is too long for any code
     if (qr.squares > MAX_SQUARES) { $("wrong").textContent = "Please shorten your notes so the code can be scanned."; return; }
 
-    $("out").innerHTML = `<h2><span class="ico">🏷️</span> Passport ${esc(record.id)}</h2>
+    $("out").innerHTML = `<h2>Passport ${esc(record.id)}</h2>
       <div class="qrbox">${qr.svg}</div>
       <div class="actions">
         <a class="btn primary" href="${esc(link)}" target="_blank" rel="noopener">Open passport</a>

@@ -3,7 +3,7 @@ window.addEventListener("hashchange", function () { location.reload(); });
 
 (async function () {
   var app = document.getElementById("app");
-  function say(title, text) { app.innerHTML = '<div class="alert warn" style="margin-top:28px"><b>' + title + "</b><br>" + text + "</div>"; }
+  function say(title, text) { app.innerHTML = '<div class="wrap"><div class="alert warn" style="margin-top:28px"><b>' + title + "</b><p>" + text + "</p></div></div>"; }
 
   // SLP first: if app.js didn't load, even asking about the others fails.
   if (typeof SLP === "undefined" || typeof PASS === "undefined" || typeof CHECK === "undefined" || typeof REPORT === "undefined" || typeof VIEW === "undefined") {
@@ -48,7 +48,7 @@ window.addEventListener("hashchange", function () { location.reload(); });
 
   var verdict = PASS.verdict(opened, shops);
   var result = VIEW.result(verdict, opened) + VIEW.seller(search.get("seller"));
-  app.innerHTML = verdict.level === "red" ? '<section class="hero">' + result + "</section>" : VIEW.passport(opened.record, result, !hash.has("s") && !sent && opened.state === "signed" && opened.record.id === "SLP-0042");
+  app.innerHTML = verdict.level === "red" ? result : VIEW.passport(opened.record, result, !hash.has("s") && !sent && opened.state === "signed" && opened.record.id === "SLP-0042");
   if (!sent) remember(verdict.level === "red" ? null : payload);
   if (verdict.level === "red") return;
 

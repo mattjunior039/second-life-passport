@@ -146,6 +146,6 @@ const VIEW = (() => {
 
   const notReport = () => alert("warn", "We couldn't read that as a battery report.", "Check the steps, or type the numbers instead.");
 
-  return { result, passport, findings, swapped, notReport, seller, battery, steps, icon, DEVICES };
+  return { result, verdictBand, passport, findings, swapped, notReport, seller, battery, steps, icon, DEVICES };
 })();
 if (typeof module !== "undefined") module.exports = VIEW;

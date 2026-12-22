@@ -53,22 +53,27 @@
       fair: ["warn", "Some wear", "Ask how long it really lasts on one charge."],
       bad: ["bad", "Worn battery", "Ask for a new battery, or for money off to pay for one."],
     }[status];
-    $("wrong").textContent = "";
-    $("result").innerHTML = `<h2>2. See how worn it is</h2>
-      ${sample ? `<p class="says"><b>This is a made-up sample.</b> Open a report in step 1 to check a real laptop.</p>` : ""}
-      <div class="alert ${look}"><b class="answer">${VIEW.icon(look)}${words}</b><p>${ask}</p></div>
-      ${VIEW.battery(found, `${long ? `<h3>Its history</h3><div id="chart"></div>` : ""}${story(REPORT.change(found.history))}`)}
-      ${long ? `<details><summary>See the history as a table</summary><div class="scroll"><table class="compare"><tr><th scope="col">Week ending</th><th scope="col">Health</th></tr>${
-        found.history.map(h => `<tr><td>${esc(h.date)}</td><td>${h.health}%</td></tr>`).join("")}</table></div></details>` : ""}
-      ${found.cycles === null ? `<p class="says">This laptop doesn't say how often it was charged. That's common: 64 of the 142 reports we tested didn't either.</p>` : ""}
-      <p class="source">${found.typed ? "Typed in by you." : `Read from the laptop's own report${found.made ? `, made on ${esc(found.made)}` : ""}.`} It covers the battery only, not the rest of the laptop.</p>`;
+    const chart = `<div>
+        <h3>Its history</h3><div id="chart"></div>${story(REPORT.change(found.history))}
+        <details><summary>See the history as a table</summary><div class="scroll"><table class="compare"><tr><th scope="col">Week ending</th><th scope="col">Health</th></tr>${
+          found.history.map(h => `<tr><td>${esc(h.date)}</td><td>${h.health}%</td></tr>`).join("")}</table></div></details>
+      </div>`;
+    const quiet = found.cycles === null ? "<p>This laptop doesn't say how often it was charged. That's common: 64 of the 142 reports we tested didn't either.</p>" : "";
+    $("result").innerHTML = VIEW.verdictBand(look, words, ask, ...(sample ? ["<b>This is a made-up sample.</b>"] : [])) + `
+      <div class="wrap passport"><article class="label-sheet"><div class="${long ? "plate" : ""}">
+      <div>${VIEW.battery(found, "", quiet)}
+        <p class="source">${found.typed ? "Typed in by you." : `From the laptop's own report${found.made ? `, made on ${esc(found.made)}` : ""}.`} It covers the battery only.</p>
+      </div>
+      ${long ? chart : ""}
+      </div></article></div>`;
+    $("wrong").textContent = $("serial").value = ""; // a serial number belongs to one laptop
+    $("start").hidden = true; $("found").hidden = false;
     drawChart();
-    $("match").hidden = $("shop").hidden = false;
     $("station").href = "../create/#" + new URLSearchParams({ model: (found.model || "").slice(0, 40), source: REPORT.SOURCES[found.kind], health: found.health, cycles: found.cycles ?? "" });
-    $("station").parentElement.hidden = Boolean(sample || found.typed);
+    $("station").hidden = Boolean(sample || found.typed);
     drawCode();
     $("result").focus({ preventScroll: true });
-    $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    window.scrollTo(0, 0);
   }
 
   // The phone already holds the passport, so the code only carries what the laptop says.
@@ -81,13 +86,13 @@
 
   // --- Ways in ---
   // Never leave one laptop's result up beside another laptop's problem.
-  const empty = $("result").innerHTML;
   function fail(message) {
     laptop = null;
-    $("result").innerHTML = empty;
-    $("match").hidden = $("shop").hidden = true;
+    $("result").innerHTML = "";
+    $("found").hidden = true; $("start").hidden = false;
     $("wrong").textContent = message;
   }
+  $("again").addEventListener("click", () => { fail(""); $("paste").value = ""; window.scrollTo(0, 0); $("device").focus({ preventScroll: true }); });
   function open(text, sample) {
     const found = REPORT.read(text);
     if (found) return show(found, sample);
@@ -104,8 +109,7 @@
   window.addEventListener("dragover", event => { event.preventDefault(); $("drop").classList.add("over"); });
   window.addEventListener("dragleave", () => $("drop").classList.remove("over"));
   window.addEventListener("drop", event => { event.preventDefault(); $("drop").classList.remove("over"); openFile(event.dataTransfer.files[0]); });
-  $("result").addEventListener("click", async event => {
-    if (event.target.id !== "sample") return;
+  $("sample").addEventListener("click", async () => {
     try { open(await (await fetch("sample-report.html")).text(), true); } catch { fail("The sample didn't load. Check your connection and try again."); }
   });
   $("typed").addEventListener("submit", event => {

@@ -15,52 +15,59 @@
   <a href="../create/">Sign a passport</a>
 </div></header>
 <main>
-  <section class="band"><div class="wrap">
-    <h1>What is this laptop hiding?</h1>
-    <p>Most laptops keep notes on their own battery. Open them here to see how worn it is. You don't need a passport, and nothing you open leaves this page.</p>
-  </div></section>
-  <div class="wrap">
-  <div id="problem" class="alert warn">Loading… If this message stays, reload the page or try a newer browser.</div>
-  <div class="duo" id="tool" hidden>
-    <section class="panel">
-      <h2>1. Get the battery report</h2>
-      <label for="device">What kind of laptop is it?</label>
-      <select id="device"></select>
-      <div id="steps"></div>
-      <label class="btn file" id="drop" data-for="chromebook windows"><input type="file" id="report" accept=".html,.htm,.txt,text/html,text/plain"><span>Open the report file<small>Or drop it here</small></span></label>
-      <div data-for="mac"><label for="paste">Paste the text here</label><textarea id="paste" placeholder="Power:"></textarea></div>
+  <div id="start">
+    <section class="band"><div class="wrap">
+      <h1>What is this laptop hiding?</h1>
+      <p>Most laptops keep notes on their own battery. Open them here to see how worn it is. Nothing you open leaves this page.</p>
+    </div></section>
+    <div class="wrap passport">
+    <div id="problem" class="alert warn">Loading… If this message stays, reload the page or try a newer browser.</div>
+    <section class="panel" id="tool" hidden>
+      <div class="plate">
+        <div>
+          <label for="device">Which laptop are you checking?</label>
+          <select id="device"></select>
+          <div id="steps"></div>
+        </div>
+        <div>
+          <label class="btn file" id="drop" data-for="chromebook windows"><input type="file" id="report" accept=".html,.htm,.txt,text/html,text/plain"><span>Open the report file<small>Or drop it here</small></span></label>
+          <div data-for="mac"><label for="paste">Paste the text here</label><textarea id="paste" placeholder="Power:"></textarea></div>
+          <p class="says">Make the report yourself. A seller could send you one from a better laptop.</p>
+        </div>
+      </div>
       <p class="wrong" id="wrong" role="alert"></p>
-      <details><summary>I can't get the report, so let me type</summary>
-        <form id="typed">
-          <div class="two"><div><label for="health">Battery health %</label><input id="health" inputmode="decimal"></div>
-          <div><label for="cycles">Cycle count, if shown</label><input id="cycles" inputmode="numeric"></div></div>
-          <button class="btn" style="margin-top:10px">Show the result</button>
-        </form>
-      </details>
-      <p class="says">Make the report yourself, on the laptop you want to buy. A seller could send you one from a better laptop.</p>
-    </section>
-    <section class="panel" id="result" tabindex="-1">
-      <h2>2. See how worn it is</h2>
-      <div class="empty">
-        <p>Open a report and you'll see how much of the battery is left, how fast it wore down, and what to ask the seller.</p>
-        <svg viewBox="0 0 560 190" aria-hidden="true" fill="none"><path d="M0 1H560M0 189H560" stroke="#c6d1e0" stroke-width="2"/><path d="M0 95H560" stroke="#47597a" stroke-width="2" stroke-dasharray="6 6"/><path d="M2 14C120 22 180 44 260 60S420 104 556 150" stroke="#a9c6ec" stroke-width="5" stroke-linecap="round"/></svg>
-        <p>No laptop nearby? Try it with a made-up one.</p>
-        <button type="button" class="btn" id="sample">Open a sample report</button>
+      <div class="ask">
+        <details><summary>Type the numbers instead</summary>
+          <form id="typed" class="line">
+            <div><label for="health">Battery health %</label><input id="health" inputmode="decimal"></div>
+            <div><label for="cycles">Cycle count</label><input id="cycles" inputmode="numeric" placeholder="if it has one"></div>
+            <button class="btn primary">Show the result</button>
+          </form>
+        </details>
+        <div class="tries"><span>No laptop nearby?</span><button type="button" class="btn" id="sample">Open a sample report</button></div>
       </div>
     </section>
-    <section class="panel" id="match" hidden>
-      <h2>3. Compare it with its passport</h2>
-      <p class="says">Scan the passport's label with your phone first. Then enter this laptop's serial number and scan the code below with the same phone.</p>
-      <label for="serial">Last 4 of the serial number</label>
-      <input id="serial" placeholder="like 7K3P">
-      <p class="says">It's on the label underneath, next to “S/N”. On a Chromebook you can also press <b>Alt + V</b> on the sign-in screen.</p>
-      <div id="code" class="qrbox" aria-live="polite" hidden></div>
-    </section>
-    <section class="panel" id="shop" hidden>
-      <h2>Did you fix this laptop?</h2>
-      <a class="btn" id="station" href="../create/"><span>Sign a passport with these numbers<small>For repair shops and school repair desks</small></span></a>
-    </section>
+    </div>
   </div>
+
+  <div id="found" hidden>
+    <div id="result" tabindex="-1"></div>
+    <div class="wrap stack passport after">
+      <section class="panel match">
+        <div>
+          <h2>Did it come with a passport?</h2>
+          <p>Scan the passport's label with your phone. Then type this laptop's serial number here, and scan the code that appears.</p>
+          <label for="serial">Last 4 of serial</label>
+          <input id="serial" placeholder="like 7K3P">
+          <p class="says">It's on the label underneath, next to “S/N”. On a Chromebook, <b>Alt + V</b> on the sign-in screen shows it too.</p>
+        </div>
+        <div id="code" class="qrbox" aria-live="polite" hidden></div>
+      </section>
+      <div class="tries">
+        <button type="button" class="btn" id="again">Check another laptop</button>
+        <a class="btn" id="station" href="../create/">Fixed it? Sign a passport</a>
+      </div>
+    </div>
   </div>
 </main>
 <footer><div class="wrap">Second Life Passport is a student prototype. Not affiliated with or endorsed by Lenovo.</div></footer>

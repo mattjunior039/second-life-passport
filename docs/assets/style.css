@@ -154,15 +154,8 @@ details p { margin-top: 8px; max-width: 68ch; }
 .duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; padding-block: 28px 56px; }
 @media (min-width: 900px) {
   .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
-  /* The left column holds up to three steps. The last row takes any spare height, so the steps stay together. */
-  #tool { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto 1fr; row-gap: 0; }
-  #tool > * { margin-bottom: 24px; }
-  #tool > :not(#result) { grid-column: 1; }
-  #result { grid-column: 2; grid-row: 1 / -1; }
   .beside { position: sticky; top: 24px; }
 }
-.empty { display: grid; gap: 18px; justify-items: start; }
-.empty svg { width: 100%; height: auto; }
 .big:empty { display: none; }
 .stack { display: grid; gap: 24px; }
 .passport { grid-template-columns: minmax(0, 1fr); padding-block: 28px 48px; }
@@ -172,6 +165,18 @@ details p { margin-top: 8px; max-width: 68ch; }
 .tries .btn { min-height: 44px; padding: 8px 16px; }
 .line { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: end; }
 .panel .line .btn.primary { grid-column: 1 / -1; }
+#result .passport { padding-bottom: 24px; }
+.passport.after { padding-top: 0; }
+.plate > div > :first-child, .plate > div > [data-for] > label:first-child { margin-top: 0; }
+.steps .code { white-space: nowrap; }
+#drop { min-height: 150px; justify-content: center; text-align: center; font-size: 1.15rem; }
+#drop small { font-size: .9rem; }
+#tool .ask { align-items: flex-start; margin-top: 20px; }
+#tool .ask details { flex: 1 1 340px; margin: 6px 0; }
+#result:focus { outline: none; }
+.match { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 56px; }
+.match > div:first-child { flex: 0 1 520px; }
+.match .qrbox { margin: 0 auto; }
 .check details { max-width: 640px; }
 .check > .says { max-width: none; margin-bottom: 0; }
 .compared { display: grid; gap: 0 32px; margin-top: 20px; align-items: center; }

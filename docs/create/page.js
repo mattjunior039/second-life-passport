@@ -111,8 +111,14 @@
       <div class="actions">
         <a class="btn primary" href="${esc(link)}" target="_blank" rel="noopener">Open passport</a>
         <button type="button" class="btn" id="copy">Copy link</button>
+        <button type="button" class="btn" id="print">Print label</button>
       </div>
       <p class="says">Save the link or label now. This page doesn't keep a copy.</p>`;
+    // The code itself prints 50 mm wide; the drawing adds a blank edge of 4 squares on each side.
+    $("label").innerHTML = `<div style="width:${50 * (qr.squares + 8) / qr.squares}mm">${qr.svg}</div>
+      <b>${esc(record.id)}</b> · serial ends in <b>${esc(record.serial)}</b><br>${esc(record.model)}<br>Signed by ${esc(record.shop)}
+      <p>Scan to check this laptop. The address must start with<br><span style="white-space:nowrap">mattjunior039.github.io/second-life-passport</span></p>`;
+    $("print").addEventListener("click", () => window.print());
     $("copy").addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(link); $("copy").textContent = "Copied"; }
       catch { $("copy").textContent = "Couldn't copy. Open the passport and copy its address."; }

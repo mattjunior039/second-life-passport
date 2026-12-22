@@ -10,20 +10,29 @@
 <body>
 <div class="topbar"><div class="wrap">
   <div class="logo">SL</div>
-  <div class="brand">Health Check<small>Measured, not typed</small></div>
+  <div class="brand">Health Check<small>Read the numbers off any laptop</small></div>
 </div></div>
 <main class="wrap">
+  <p class="says" style="margin-top:22px">Three numbers tell you a lot about a used laptop. You can read them all without installing anything.</p>
   <div class="card">
     <h2><span class="ico">💻</span> Chromebook</h2>
-    <p>Open the launcher, search <b>Diagnostics</b>, and read <b>Battery health</b> and <b>Cycle count</b> from the Battery card. Enter them in the <a href="../create/">Repair Station</a>.</p>
+    <p><b>Serial number:</b> on the label underneath, next to “S/N”. Or press <b>Alt + V</b> on the sign-in screen.</p>
+    <p><b>Battery:</b> open the launcher, search for <b>Diagnostics</b>, and read <b>Battery health</b> and <b>Cycle count</b>.</p>
   </div>
   <div class="card">
-    <h2><span class="ico">🪟</span> Windows / ThinkPad</h2>
-    <p>Download <a href="windows.ps1">windows.ps1</a> and run it in PowerShell. It reads design capacity, full-charge capacity and cycle count from Windows (the same data as <code>powercfg /batteryreport</code>) and opens the Repair Station pre-filled.</p>
+    <h2><span class="ico">🪟</span> Windows</h2>
+    <p><b>Serial number:</b> on the label underneath, next to “S/N”.</p>
+    <p><b>Battery:</b> open <b>Command Prompt</b>, type <span class="code">powercfg /batteryreport</span> and open the file it names. Look under “Installed batteries”. Health is full charge capacity divided by design capacity.</p>
   </div>
   <div class="card">
     <h2><span class="ico">🍎</span> Mac</h2>
-    <p>Run in Terminal:</p>
+    <p>Hold <b>Option</b>, open the Apple menu and choose <b>System Information</b>. The serial number is on the first page. Under <b>Power</b>, read <b>Maximum Capacity</b> and <b>Cycle Count</b>.</p>
+  </div>
+  <div class="card">
+    <h2><span class="ico">🏫</span> For repair shops</h2>
+    <p>These scripts read the numbers and fill in the <a href="../create/">Repair Station</a> for you. Buyers don't need them.</p>
+    <p><b>Windows:</b> download <a href="windows.ps1" download>windows.ps1</a> and run it in PowerShell. We haven't been able to test the newest version on a real Windows laptop yet.</p>
+    <p><b>Mac:</b> <a href="mac.sh">read the script</a>, then run this in Terminal:</p>
     <p><code>curl -s https://mattjunior039.github.io/second-life-passport/health-check/mac.sh | bash</code></p>
   </div>
 </main>

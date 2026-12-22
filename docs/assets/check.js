@@ -1,6 +1,6 @@
 // Compares a passport with the numbers a buyer reads off the laptop.
 const CHECK = (() => {
-  const TOOL_DIFFERENCE = 5;      // points; one Mac showed 90% in System Information and 87.6% in our script at the same moment
+  const TOOL_DIFFERENCE = 5;      // points; one Mac battery read 87.6% and 90.0% on the same day
   const WEAR_PER_CYCLE = 0.04;    // points; about 20 points over 500 cycles
 
   // Last 4 letters or numbers. O and 0, and I and 1, look alike on small labels.

@@ -80,7 +80,7 @@ window.addEventListener("hashchange", function () { location.reload(); });
   }
   function answer(laptop) {
     byId("findings").innerHTML = VIEW.findings(CHECK.compare(opened.record, laptop), opened.record, laptop);
-    byId("check").scrollIntoView({ behavior: "smooth" });
+    byId("findings").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   // Puts numbers from a report or the laptop's screen into the form. They come as a health %, so Windows shows that box too.
   function fill(health, cycles) {

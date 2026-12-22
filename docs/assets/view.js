@@ -20,7 +20,7 @@ const VIEW = (() => {
     const shop = esc(opened?.record?.shop), code = esc(opened?.code);
     switch (verdict.kind) {
       case "listed": return verdictBand("ok", `Signed by ${esc(verdict.name)}`,
-        `We know this shop, and nothing changed since it signed. It could still be wrong, so <button type="button" class="link" data-go-check>check the laptop yourself</button>.`);
+        `We know this shop, and nothing changed since it signed. It could still be wrong, so <button type="button" class="link" data-go-check>check the laptop too</button>.`);
       case "unlisted": return verdictBand("warn", "We don't know this shop",
         `It calls itself “${shop}”. Find the shop's phone number or website yourself and ask for its code. It should be <b class="code">${code}</b>. Don't use a contact from this page or the label.`, "Not confirmed: what the shop says below.");
       case "nolist": return verdictBand("warn", "Signed, but we couldn't check the shop list",
@@ -34,10 +34,10 @@ const VIEW = (() => {
 
   const LENOVO = "https://www.lenovo.com/gb/en/solutions/sustainability-solutions/climate-action/certified-refurbishment-services/";
   // Shared by passports and the check for any laptop.
-  function battery({ health, cycles, service }, below = "") {
+  function battery({ health, cycles, service }, below = "", more = "") {
     const o = outlook(health, cycles, service);
     return `
-    <div class="big">${esc(health)}%<small> of its original capacity</small></div>
+    <div class="big">${esc(health)}%<small> battery health</small></div>
     <div class="bar"><span style="width:${Math.min(100, health)}%;background:${COLORS[o.status]}"></span><i class="mark" style="left:${REPLACE_AT}%"></i></div>
     <div class="scale"><span>0%</span><span class="at">Replace at ${REPLACE_AT}%</span><span>100%</span></div>
     <div class="row" style="margin-top:14px"><span class="k">Charge cycles</span><span class="v">${cycles === null ? "Not reported" : esc(cycles)}</span></div>
@@ -45,7 +45,7 @@ const VIEW = (() => {
     <div class="forecast ${o.status}">${esc(o.text)}</div>
     <details><summary>Where does this come from?</summary>
       <p>We read 142 battery reports that people had published online. 28 had enough history to look a year ahead. Most of those batteries lost between 0 and 13 points in that year, and about 3 in 4 stayed in the range we show. It's a rough guide, not a promise.</p>
-      <p>The ${REPLACE_AT}% and ${MAX_CYCLES}-charge lines are where <a href="${LENOVO}" target="_blank" rel="noopener">Lenovo's refurbishment service</a> replaces a battery.</p>
+      <p>The ${REPLACE_AT}% and ${MAX_CYCLES}-charge lines are where <a href="${LENOVO}" target="_blank" rel="noopener">Lenovo's refurbishment service</a> replaces a battery.</p>${more}
     </details>`;
   }
 
@@ -61,24 +61,27 @@ const VIEW = (() => {
   const steps = canPaste => Object.keys(STEPS).map(kind => `<ol class="steps" data-for="${kind}" hidden>${canPaste && kind === "mac" ? COPY : STEPS[kind]}</ol>`).join("");
 
   // The buyer's own check. page.js shows the steps and fields for the chosen laptop and compares the numbers.
-  const checkCard = (record, sample) => `
-  <section class="panel beside" id="check" tabindex="-1">
-    <h2>Is this the same laptop?</h2>
-    ${sample ? `<p class="says">No laptop to test? Try a made-up one:</p>
-    <div class="two"><button type="button" class="btn" data-try="4F2K,86,392">The right laptop</button><button type="button" class="btn" data-try="9XQ1,62,810">A swapped laptop</button></div>` : ""}
-    <div id="findings" aria-live="polite"></div>
-    <p class="says"><b>Passport on your phone?</b> Open <b id="address">this site</b> on the laptop, press “Check a laptop”, and scan the code it shows you. Or enter the numbers here. Nothing you enter leaves this page.</p>
-    <label for="device">What kind of laptop is it?</label>
-    <select id="device">${DEVICES}</select>
-    ${steps()}
-    <form id="laptop">
-      ${field("serial", "Last 4 of the serial number (on the label underneath)", "like 7K3P")}
-      <label class="btn file"><input type="file" id="report" accept=".html,.htm,.txt,text/html,text/plain"><span>Open the laptop's battery report<small>It fills in the numbers below</small></span></label>
+  const checkCard = sample => `
+  <section class="panel check" id="check" tabindex="-1">
+    <div class="ask"><h2>Is this the same laptop?</h2>
+      ${sample ? `<div class="tries"><span>Try a made-up one:</span><button type="button" class="btn" data-try="4F2K,86,392">The right laptop</button><button type="button" class="btn" data-try="9XQ1,62,810">A swapped laptop</button></div>` : ""}
+    </div>
+    <form id="laptop" class="line">
+      <div><label for="device">Laptop</label><select id="device">${DEVICES}</select></div>
+      ${field("serial", "Last 4 of serial", "like 7K3P")}
       <div data-for="chromebook mac">${field("health", "Battery health %", "like 90")}</div>
-      <div class="two" data-for="windows" hidden>${field("design", "Design capacity", "like 45,000 mWh")}${field("full", "Full charge capacity", "like 41,440 mWh")}</div>
-      ${field("cycles", "Cycle count (leave blank if there isn't one)", "like 250")}
-      <button class="btn primary">Compare with the passport</button>
+      <div data-for="windows" hidden>${field("design", "Design capacity", "like 45,000")}</div>
+      <div data-for="windows" hidden>${field("full", "Full charge capacity", "like 41,440")}</div>
+      ${field("cycles", "Cycle count", "if it has one")}
+      <button class="btn primary">Compare</button>
     </form>
+    <div id="findings" aria-live="polite"></div>
+    <details><summary>Where do I find these?</summary>
+      <p>The serial number is on the label underneath, next to “S/N”.</p>
+      ${steps()}
+      <label class="btn file"><input type="file" id="report" accept=".html,.htm,.txt,text/html,text/plain"><span>Open the laptop's battery report<small>It fills in the numbers for you</small></span></label>
+    </details>
+    <p class="says"><b>On your phone?</b> Open <b id="address">this site</b> on the laptop, press “Check a laptop”, and scan the code it shows you.</p>
   </section>`;
 
   const LEVELS = { red: "bad", amber: "warn", green: "ok", grey: "grey" };
@@ -86,11 +89,11 @@ const VIEW = (() => {
   function findings(list, record, laptop) {
     const row = (name, passport, seen) => `<tr><th scope="row">${name}</th><td>${esc(passport)}</td><td>${esc(seen)}</td></tr>`;
     const look = LEVELS[list[0].level]; // the worst comes first
-    return `<div class="alert ${look}"><b class="answer">${icon(look)}${ANSWERS[list[0].level]}</b>${list.map(f => `<p>${esc(f.text)}</p>`).join("")}</div>
+    return `<div class="compared"><div class="alert ${look}"><b class="answer">${icon(look)}${ANSWERS[list[0].level]}</b>${list.map(f => `<p>${esc(f.text)}</p>`).join("")}</div>
     <table class="compare"><tr><th></th><th scope="col">Passport</th><th scope="col">This laptop</th></tr>` +
       row("Serial ends in", record.serial, lastFour(laptop.serial) || "blank") +
       row("Battery health", record.health + "%", laptop.health === null ? "blank" : laptop.health + "%") +
-      row("Charge cycles", record.cycles ?? "not reported", laptop.cycles ?? "blank") + "</table>";
+      row("Charge cycles", record.cycles ?? "not reported", laptop.cycles ?? "blank") + "</table></div>";
   }
 
   function passport(record, resultHtml, sample = false) {
@@ -100,42 +103,34 @@ const VIEW = (() => {
     const guide = "https://www.ifixit.com/Search?query=" + encodeURIComponent(record.model);
     const repairs = record.repairs.map(r =>
       `<li>${esc(r.text)}${r.genuine ? "<small>Genuine part, according to the shop</small>" : ""}</li>`).join("");
-    const checks = record.checks.length ? `<div class="row"><span class="k">Checks it passed, says the shop</span><span class="v">${record.checks.length}</span></div><p class="says">${esc(record.checks.join(", "))}</p>` : "";
 
     return `${resultHtml}
-  <div class="wrap duo">
+  <div class="wrap stack passport">
   <article class="label-sheet">
-    <header><h2 style="font-size:1.9rem;margin:0">${esc(record.model)}</h2></header>
-    <div class="cells">
-      <div><span>Serial ends in</span><b>${esc(record.serial)}</b></div>
-      <div><span>Signed</span><b>${esc(date)}</b></div>
-      <div><span>Passport</span><b>${esc(record.id)}</b></div>
-    </div>
-    <section>
-      <h2>Battery</h2>
-      ${battery(record)}
-      <p class="source">${record.typed ? "Typed in by the shop" : "The shop says this came from the laptop's own report"}. Source: ${esc(record.source)}.</p>
-    </section>
-    ${repairs || checks ? `<section>
-      <h2>Repairs and checks</h2>
-      ${repairs ? `<ul class="repairs">${repairs}</ul>` : ""}
-      ${checks}
-    </section>` : ""}
-    <section>
-      <h2>Previous owner's data</h2>
-      <p>The shop says it was erased. Method: <b>${esc(record.wipe)}</b></p>
-    </section>
-    <section>
-      <h2>From the shop</h2>
-      ${record.note ? `<p class="note">“${esc(record.note)}”</p>` : ""}
-      <p><b>${esc(record.fixer || record.shop)}</b>${record.fixer ? `, ${esc(record.shop)}` : ""}</p>
-      <div class="actions" style="margin-top:16px">
+    <div class="plate">
+      <div class="who">
+        <h2>${esc(record.model)}</h2>
+        <dl>
+          <div><dt>Serial ends in</dt><dd>${esc(record.serial)}</dd></div>
+          <div><dt>Signed</dt><dd>${esc(date)}</dd></div>
+          <div><dt>Passport</dt><dd>${esc(record.id)}</dd></div>
+        </dl>
+        ${record.note ? `<p class="note">“${esc(record.note)}”</p>` : ""}
+        <p>${record.fixer ? `<b>${esc(record.fixer)}</b>, ${esc(record.shop)}` : `<b>${esc(record.shop)}</b>`}</p>
         ${contact ? `<a class="btn" href="${esc(contact)}" target="_blank" rel="noopener">Ask the repair desk</a>` : ""}
-        <a class="btn" href="${esc(guide)}" target="_blank" rel="noopener">Find a battery guide on iFixit</a>
       </div>
-    </section>
+      <div>
+        ${battery(record, "", `<p>Fixing it yourself? <a href="${esc(guide)}" target="_blank" rel="noopener">Look for a guide on iFixit</a>.</p>`)}
+        <p class="source">${record.typed ? "Typed in by the shop" : "The shop says this came from the laptop's own report"}. Source: ${esc(record.source)}.</p>
+      </div>
+    </div>
+    <div class="cells">
+      ${repairs ? `<section><h3>Repaired</h3><ul class="repairs">${repairs}</ul></section>` : ""}
+      ${record.checks.length ? `<section><h3>Passed ${record.checks.length} ${record.checks.length === 1 ? "check" : "checks"}, says the shop</h3><p>${esc(record.checks.join(", ").replace(/-/g, "\u2011"))}</p></section>` : ""}
+      <section><h3>Last owner's data</h3><p>The shop says it was erased.<small>${esc(record.wipe)}</small></p></section>
+    </div>
   </article>
-  ${checkCard(record, sample)}
+  ${checkCard(sample)}
   </div>`;
   }
 
@@ -147,7 +142,7 @@ const VIEW = (() => {
     ["b", "Seller B is the honest one. The lowest battery number was the only one we could trust."],
     ["c", "Seller C's laptop doesn't exist. In November, this site showed the same link as “Erased &amp; verified”."],
   ]);
-  const seller = who => SELLERS.has(who) ? `<div class="wrap" style="padding-top:12px"><div class="alert grey"><b>What was going on?</b><p>${SELLERS.get(who)}</p><p><a href="../#quiz">See the other sellers</a></p></div></div>` : "";
+  const seller = who => SELLERS.has(who) ? `<div class="wrap" style="padding-top:12px"><div class="alert grey"><b>What was going on?</b> ${SELLERS.get(who)} <a href="../#quiz">See the other sellers</a></div></div>` : "";
 
   const notReport = () => alert("warn", "We couldn't read that as a battery report.", "Check the steps, or type the numbers instead.");
 

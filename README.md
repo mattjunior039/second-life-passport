@@ -49,4 +49,4 @@ A shop presses "Ask to be listed" in the Repair Station, which opens a GitHub is
 | `design/` | The design and build plan for the December work |
 | `sticker/`, `slides/`, `video/` | The November contest pitch. It describes the older version, and so do the tools that make its clips (`tools/make-demo-clips.js`, `tools/make-slides.js`). To run those, use commit `3ab4950` |
 
-The site uses the [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) library.
+The site uses the [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) library. Its font is [National Park](https://github.com/benhoepner/National-Park), used under the SIL Open Font License ([licence](docs/assets/fonts/NationalPark-OFL.txt)).

@@ -3,7 +3,7 @@
 Read these in the recording studio (`python3 tools/studio.py`); they show up as a teleprompter. Change any words that don't sound like you. **Fill in the [BRACKETS] in part 18 with real feedback, not made-up quotes.** Speak at a normal pace; the whole thing lands around 4:40.
 
 **1. hook** · 🎥 face + voice · ~15s  
-When you buy a used car, you get a Carfax: every owner, every accident, the mileage. When you buy a used laptop from your school? Nothing. You just hope it doesn't die in a month. I'm Neil Gupta, I fix school laptops, and I think that's fixable.
+When you buy a used car, you get a Carfax: every owner, every accident, the mileage. When you buy a used laptop from your school? Nothing. You just hope it doesn't die in a month. I'm Sam, I fix school laptops, and I think that's fixable.
 
 **2. ewaste** · 🎙️ voice · ~10s  
 In 2022, the world threw out 62 million tonnes of e-waste. Only about 22 percent was properly recycled, and by 2030 it's heading to 82 million.

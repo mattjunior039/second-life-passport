@@ -20,7 +20,7 @@ Everything else (sticker, phone demo, Repair Station, tap shot, slides, sources)
 ## 0. Before you record (one evening)
 
 1. **Battery numbers are done.** The demo passport uses example numbers typical of a 3-year-old school Chromebook (Lenovo 100e Chromebook Gen 3: **87% health, 380 cycles → about 1 school year left**). The passport shows a yellow "Demo passport" label, and you say "example numbers" once on camera (scene 13).
-2. **Your fixer note** is already in the passport, signed Neil Gupta. If you want it in your own words, send me 2–3 sentences and I'll swap it in.
+2. **Your fixer note** is already in the passport, signed Sam. If you want it in your own words, send me 2–3 sentences and I'll swap it in.
 3. **Do the 10-minute feedback test. Don't skip it: "Feedback" is 1 of the 5 judging categories.** No survey needed.
    - Show the sticker to **2 people** (a parent, a friend, a teacher). Open the [sticker page](https://mattjunior039.github.io/second-life-passport/sticker/) on your Mac, don't explain anything, and watch them scan it with their own phone camera.
    - Ask two questions: *"Would you trust this laptop more or less? Why?"* and *"What was confusing?"* Write down their exact words.

@@ -40,7 +40,7 @@ const VIEW = (() => {
     <div class="scale"><span>0%</span><span>Replace at ${REPLACE_AT}%</span><span>100%</span></div>
     <div class="row" style="margin-top:8px"><span class="k">Charge cycles</span><span class="v">${record.cycles === null ? "Not reported" : esc(record.cycles)}</span></div>
     <div class="forecast ${f.status}">🔮 ${esc(f.text)}${f.detail ? `<small>${esc(f.detail)}</small>` : ""}</div>
-    <div class="source">${record.typed ? "Typed in by the shop" : "The shop says this came from the Health Check tool"} (${esc(record.source)}).</div>
+    <div class="source">${record.typed ? "Typed in by the shop" : "The shop says this came from the Health Check tool"}. Source: ${esc(record.source)}.</div>
     <details><summary>How is this calculated?</summary>
       <p>Health = how much energy the battery holds now ÷ how much it held when new. The forecast takes the average wear per charge so far and projects how many charges remain before ${REPLACE_AT}% health or ${MAX_CYCLES} cycles, Lenovo's Certified Refurbished replacement standard. This is an estimate, not a guarantee.</p>
     </details>

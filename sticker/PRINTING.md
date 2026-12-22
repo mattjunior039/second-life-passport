@@ -26,7 +26,7 @@
 ## 3. Check it before cutting (30 seconds)
 
 - [ ] Measure with a ruler: the circle should be **2 inches** across. If it's smaller, scaling was on, so reprint at 100%.
-- [ ] Open the iPhone **Camera** app and point it at a QR code from about 6 inches away. A yellow `mattjunior039.github.io` link pops up. Tap it and you should see a green **"Verified record · matches registry."**
+- [ ] Open the iPhone **Camera** app and point it at a QR code from about 6 inches away. A yellow `mattjunior039.github.io` link pops up. Tap it and you should see a green **"Signed by Sample Repair Desk (demo)."**
   - If the link doesn't appear, go to Settings → Camera and turn on **Scan QR Codes**.
 
 ## 4. Cut and stick

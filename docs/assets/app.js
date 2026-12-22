@@ -27,13 +27,15 @@ const SLP = (() => {
   // Simple linear wear model: average wear per cycle so far, projected to the 80% threshold.
   function forecast(battery) {
     const health = healthFrom(battery);
-    const cycles = Number(battery.cycles) || 0;
+    const cycles = battery.cycles === null ? null : Number(battery.cycles) || 0; // null: this laptop doesn't report them
     if (!(health > 0)) return { health, status: "unknown", text: "Battery health not measured." };
     if (health < REPLACE_AT || cycles > MAX_CYCLES) {
       return { health, cycles, status: "replace", years: 0,
         text: `Below Lenovo's replacement standard (${REPLACE_AT}% / ${MAX_CYCLES} cycles). Battery should be replaced before reuse.` };
     }
+    if (cycles === null) return { health, cycles, status: "unknown", text: "No forecast, because this laptop doesn't report charge cycles." };
     const wearPerCycle = cycles > 0 ? Math.max((100 - health) / cycles, 0.005) : null;
+    if (!wearPerCycle && health < 95) return { health, cycles, status: "unknown", text: "Not enough charge history to forecast." };
     if (!wearPerCycle) return { health, cycles, status: "new", text: "Like-new battery. Not enough charge history to forecast yet." };
     const cyclesByHealth = (health - REPLACE_AT) / wearPerCycle;
     const cyclesLeft = Math.max(0, Math.min(cyclesByHealth, MAX_CYCLES - cycles));
@@ -77,11 +79,6 @@ const SLP = (() => {
     return location.origin + path.replace(/index\.html$/, "");
   }
 
-  async function registry() {
-    const res = await fetch(siteRoot() + "data/registry.json", { cache: "no-store" });
-    return res.ok ? res.json() : {};
-  }
-
   function esc(s) {
     return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
@@ -100,6 +97,6 @@ const SLP = (() => {
     return qr.createSvgTag({ cellSize: cell, margin: 2, scalable: true });
   }
 
-  return { REPLACE_AT, MAX_CYCLES, canonical, fingerprint, healthFrom, forecast, encode, decode, siteRoot, registry, esc, contactHref, qrSvg };
+  return { REPLACE_AT, MAX_CYCLES, canonical, fingerprint, healthFrom, forecast, encode, decode, siteRoot, esc, contactHref, qrSvg };
 })();
 if (typeof module !== "undefined") module.exports = SLP;

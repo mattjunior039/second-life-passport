@@ -107,6 +107,18 @@ const PASS = (() => {
     return out.match(/.{4}/g).join("-");
   }
 
-  return { CHECKS, newKeys, publicKey, sign, open, code };
+  const plainName = name => String(name).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+  // shops is the list of shops we know, or null if it didn't load.
+  function verdict(opened, shops) {
+    if (opened.state !== "signed") return { level: "red", kind: opened.state };
+    if (!shops) return { level: "amber", kind: "nolist" };
+    const listed = shops.find(s => s.keys.includes(opened.publicKey));
+    if (listed) return { level: "green", kind: "listed", name: listed.name };
+    if (shops.some(s => plainName(s.name) === plainName(opened.record.shop))) return { level: "red", kind: "impostor" };
+    return { level: "amber", kind: "unlisted" };
+  }
+
+  return { CHECKS, newKeys, publicKey, sign, open, code, verdict };
 })();
 if (typeof module !== "undefined") module.exports = PASS;

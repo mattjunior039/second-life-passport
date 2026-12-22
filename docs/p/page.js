@@ -1,34 +1,36 @@
-window.addEventListener("hashchange", () => location.reload());
-(async () => {
-  const { esc } = SLP;
-  const app = document.getElementById("app");
-  const params = new URLSearchParams(location.search);
-  const hash = new URLSearchParams(location.hash.slice(1));
-  const reg = await SLP.registry();
+// Written without newer syntax, so an old browser reaches the message below instead of stopping at "Loading".
+window.addEventListener("hashchange", function () { location.reload(); });
 
-  let record, fromLink = false;
-  try {
-    if (hash.get("d")) { record = await SLP.decode(hash.get("d")); fromLink = true; }
-    else if (params.get("id") && reg[params.get("id")]) record = reg[params.get("id")].record;
-  } catch (e) { record = null; }
+(async function () {
+  var app = document.getElementById("app");
+  function say(title, text) { app.innerHTML = '<div class="alert warn" style="margin-top:28px"><b>' + title + "</b><br>" + text + "</div>"; }
 
-  if (!record) {
-    app.innerHTML = `<div class="alert bad"><b>No passport found.</b><br>This tag isn't linked to a Second Life Passport record.</div>`;
+  if (typeof PASS === "undefined" || typeof VIEW === "undefined" || !window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined") {
+    say("This browser is too old to check passports.", "Try your phone.");
     return;
   }
-
-  const fp = await SLP.fingerprint(record);
-  const official = reg[record.id];
-  let trust;
-  if (official && official.fingerprint === fp) {
-    trust = `<span class="badge ok">✅ Verified record · matches registry</span>`;
-  } else if (official) {
-    trust = `<span class="badge bad">⛔ Altered record</span>
-      <div class="alert bad"><b>Warning: this record has been changed.</b><br>
-      It doesn't match the official record for ${esc(record.id)}. Someone may have edited the numbers. Don't trust this listing.</div>`;
-  } else {
-    trust = `<span class="badge warn">🕒 New record · not yet registered</span>`;
+  async function load(file) {
+    var res = await fetch("../data/" + file, { cache: "no-store" });
+    if (!res.ok) throw new Error(file);
+    return res.json();
   }
 
-  app.innerHTML = VIEW.passport(record, trust);
+  var hash = new URLSearchParams(location.hash.slice(1));
+  var id = new URLSearchParams(location.search).get("id");
+  var opened;
+  if (hash.get("s")) {
+    opened = await PASS.open(hash.get("s").replace(/[^\w-]+$/, "")); // chat apps can add a full stop
+  } else if (hash.get("d")) {
+    opened = { state: "unsigned" }; // passports made before December 2026
+  } else {
+    try { opened = await PASS.open((await load("passports.json"))[id]); }
+    catch (e) { say("We couldn't load this passport.", "Check your connection and reload the page."); return; }
+  }
+
+  var shops = null;
+  try { shops = await load("shops.json"); } catch (e) { /* the result says the list didn't load */ }
+
+  var verdict = PASS.verdict(opened, shops);
+  var result = VIEW.result(verdict, opened);
+  app.innerHTML = verdict.level === "red" ? '<section class="hero">' + result + "</section>" : VIEW.passport(opened.record, result);
 })();

@@ -50,6 +50,8 @@ const PASS = (() => {
       text(r.contact, "Contact", 80, true) || text(r.note, "Note", 140, true) ||
       r.repairs.map(x => text(x?.text, "Repair", 60)).find(Boolean);
     if (found) return found;
+    // These would let a name pass for the page's own result.
+    if (/[✅⛔⚠“”]/u.test(r.shop + r.model)) return "Shop name and model can't use ✅ ⛔ ⚠️ or curly quotes.";
     if (!/[\p{L}\p{N}]/u.test(r.shop)) return "Shop name needs at least one letter or number.";
     if (!/^[0-9A-Z]{4}$/.test(r.serial)) return "Please enter the last 4 letters or numbers of the serial number.";
     if (!/^\d{4}-\d\d-\d\d$/.test(r.date) || isNaN(Date.parse(r.date))) return "The date isn't valid.";
@@ -107,7 +109,7 @@ const PASS = (() => {
     return out.match(/.{4}/g).join("-");
   }
 
-  const plainName = name => String(name).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const plainName = name => String(name).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "");
 
   // shops is the list of shops we know, or null if it didn't load.
   function verdict(opened, shops) {

@@ -49,3 +49,10 @@ test("the check links don't replace the address, which holds the passport", () =
 test("only the sample offers made-up laptops to try", () => {
   assert.match(VIEW.passport(REC, "", true), /A swapped laptop/); assert.doesNotMatch(VIEW.passport(REC, ""), /A swapped laptop/);
 });
+test("a buyer is told not to ask the forger", () => {
+  const html = VIEW.result({ level: "amber", kind: "unlisted" }, { record: REC, code: "K7QF-2M9X-R4TD" });
+  assert.match(html, /Find the shop's phone number or website yourself/); assert.match(html, /Don't use a contact from this page/);
+});
+test("a cut-off link that can't be read says so", () => {
+  assert.match(VIEW.result({ level: "red", kind: "unreadable" }, {}), /cut off/);
+});

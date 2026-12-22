@@ -38,3 +38,10 @@ test("a good signature on bad data is unreadable", async () => {
   for (const json of [JSON.stringify("x".repeat(30000)), "{}", "null", "[]", '{"v":3}', "not json"])
     assert.equal((await PASS.open(await signRaw(json))).state, "unreadable", json.slice(0, 20));
 });
+test("shop and model names can't imitate the page's own result", async () => {
+  const keys = await PASS.newKeys();
+  for (const model of ["✅ Signed by A Desk", "⛔ X", "⚠️ X", "X” is real “"]) {
+    await assert.rejects(PASS.sign({ ...REC, model }, keys)); await assert.rejects(PASS.sign({ ...REC, shop: model }, keys));
+  }
+  await PASS.sign({ ...REC, note: "I said “push gently” ✅" }, keys);
+});

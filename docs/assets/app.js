@@ -42,11 +42,16 @@ const SLP = (() => {
     return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  // Reads "41,440 mWh", "87 %" and "87,6". A comma before exactly 3 digits separates thousands.
+  // Reads "41,440 mWh", "41 440", "41’440", "87 %" and "87,6". A mark before exactly 3 digits separates thousands.
   function num(text) {
-    const found = String(text ?? "").replace(/,(?=\d{3}(\D|$))/g, "").replace(",", ".").match(/\d+(\.\d+)?/);
+    const found = String(text ?? "").replace(/(\d)[\s,'’](?=\d{3}(\D|$))/g, "$1").replace(",", ".").match(/\d+(\.\d+)?/);
     return found ? Number(found[0]) : null;
   }
+  // For capacities and cycles, which have no decimals: "41.440" is 41440.
+  const whole = text => num(String(text ?? "").replace(/(\d)\.(?=\d{3}(\D|$))/g, "$1"));
+  // A battery can hold a little more than its design capacity, but not this much.
+  const swapped = (full, design) => full > design * 1.1;
+  const lastFour = serial => String(serial).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(-4);
 
   // Only addresses that can't run code: a plain email, or an https link.
   function contactHref(contact) {
@@ -63,6 +68,6 @@ const SLP = (() => {
     return { svg: code.createSvgTag({ cellSize: 4, margin: 16, scalable: true }), squares: code.getModuleCount() };
   }
 
-  return { REPLACE_AT, MAX_CYCLES, healthFrom, forecast, siteRoot, esc, num, contactHref, qr };
+  return { REPLACE_AT, MAX_CYCLES, healthFrom, forecast, siteRoot, esc, num, whole, swapped, lastFour, contactHref, qr };
 })();
 if (typeof module !== "undefined") module.exports = SLP;

@@ -5,7 +5,12 @@ window.addEventListener("hashchange", function () { location.reload(); });
   var app = document.getElementById("app");
   function say(title, text) { app.innerHTML = '<div class="alert warn" style="margin-top:28px"><b>' + title + "</b><br>" + text + "</div>"; }
 
-  if (typeof PASS === "undefined" || typeof VIEW === "undefined" || !window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined") {
+  // SLP first: if app.js didn't load, even asking about the others fails.
+  if (typeof SLP === "undefined" || typeof PASS === "undefined" || typeof CHECK === "undefined" || typeof VIEW === "undefined") {
+    say("Part of this page didn't load.", "Check your connection and reload the page.");
+    return;
+  }
+  if (!window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined") {
     say("This browser is too old to check passports.", "Try your phone.");
     return;
   }
@@ -48,11 +53,12 @@ window.addEventListener("hashchange", function () { location.reload(); });
   byId("device").addEventListener("change", showDevice);
 
   function compare() {
-    var windows = byId("device").value === "windows", full = SLP.num(byId("full").value), design = SLP.num(byId("design").value);
+    var windows = byId("device").value === "windows", full = SLP.whole(byId("full").value), design = SLP.whole(byId("design").value);
+    if (windows && full && design && SLP.swapped(full, design)) { byId("findings").innerHTML = VIEW.swapped(); return; }
     var laptop = {
       serial: byId("serial").value,
       health: !windows ? SLP.num(byId("health").value) : full && design ? SLP.healthFrom({ full: full, design: design }) : null,
-      cycles: SLP.num(byId("cycles").value)
+      cycles: SLP.whole(byId("cycles").value)
     };
     byId("findings").innerHTML = VIEW.findings(CHECK.compare(opened.record, laptop), opened.record, laptop);
   }

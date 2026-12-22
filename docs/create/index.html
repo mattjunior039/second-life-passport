@@ -14,11 +14,11 @@
 </div></div>
 
 <main class="wrap wide">
-  <div id="problem" class="alert warn" hidden></div>
+  <div id="problem" class="alert warn">Loading… If this message stays, reload the page or try a newer browser.</div>
 
   <section class="card" id="shop" hidden>
     <h2><span class="ico">🏫</span> Your repair shop</h2>
-    <p class="says">Do this once. Your browser makes a key that signs your passports, and keeps it on this computer.</p>
+    <p class="says">Do this once. Your browser makes a key that signs your passports, and keeps it on this computer. If you clear this browser's data, the key is gone and you'll need a new one.</p>
     <form id="shopForm" autocomplete="off">
       <div class="two">
         <div><label for="shopName">Shop name</label><input id="shopName" maxlength="40" required></div>
@@ -41,7 +41,7 @@
       <h2><span class="ico">💻</span> Laptop</h2>
       <div class="two">
         <div><label for="model">Model</label><input id="model" maxlength="40"></div>
-        <div><label for="serial">Last 4 of the serial number</label><input id="serial" maxlength="4"></div>
+        <div><label for="serial">Serial number (we keep the last 4)</label><input id="serial"></div>
       </div>
 
       <h2 class="next"><span class="ico">🔋</span> Battery</h2>
@@ -60,8 +60,8 @@
       <label class="tick"><input type="checkbox" id="noCycles"> This laptop doesn't report cycles</label>
       <details><summary>I only have capacities, not a health %</summary>
         <div class="two">
-          <div><label for="full">Full charge capacity</label><input id="full"></div>
           <div><label for="design">Design capacity</label><input id="design"></div>
+          <div><label for="full">Full charge capacity</label><input id="full"></div>
         </div>
       </details>
 

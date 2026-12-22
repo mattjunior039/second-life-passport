@@ -23,7 +23,7 @@ Student prototype, started for the KnoPro × Lenovo *Second Life, Smarter Tech* 
 - It can't show that a shop told the truth. The buyer's check can catch a wrong battery reading, but not a false claim about repairs or erased data.
 - Someone could copy this whole site to another address and show green there. The label prints the real address so buyers can compare.
 - A shop that clears its browser data loses its key and needs a new one. There is no way to cancel a single passport. Removing a shop from the list turns all its passports yellow.
-- The battery limits (5 points, plus 0.04 points per extra charge) are our own estimate.
+- The battery limits are our own estimate: 5 points, plus 0.04 points per extra charge, up to 10 in all. More than 100 extra charges always gives a warning.
 
 ## List a shop
 

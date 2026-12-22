@@ -71,7 +71,7 @@ inside the page (the phone's camera does that).
 | Situation | Result |
 |---|---|
 | Signature is good, shop is listed | Green: "Signed by Lincoln High Repair Desk". The name comes from our list, not from the passport. |
-| Signature is good, shop is not listed | Amber: "We don't know this shop. It calls itself '…'. Ask the shop for its code and check that it is K7QF-2M9X-R4TD." The claims are shown under "Not confirmed". |
+| Signature is good, shop is not listed | Amber: "We don't know this shop. It calls itself '…'. Find the shop's phone number or website yourself and ask for its code. It should be K7QF-2M9X-R4TD. Don't use a contact from this page or the label." The claims are shown under "Not confirmed". |
 | Signature is good, but the name matches a listed shop and the key does not | Red: "This uses the name of a shop we know, but that shop didn't sign it." The claims are not shown. Capitals, spaces and punctuation are ignored when names are compared. |
 | Signature is good, the shop list did not load | Amber: "Signed, but we couldn't check the shop list." |
 | Signature is bad | Red: "This passport was changed or cut off after it was signed. Scan the label again." The claims are not shown. (A chat app can cut a long link, so we don't accuse anyone.) |
@@ -89,12 +89,13 @@ and full charge capacity instead of health. Nothing they type leaves the page.
 | Serial ending differs | Red: "This passport belongs to a different laptop." |
 | Health is lower than allowed, and both cycle counts are known | Red: "The battery is worse than the passport says." |
 | Health is more than 5 points lower, and a cycle count is missing | Amber: "The battery is lower than the passport says. We can't tell if that is normal wear." |
+| More than 100 charge cycles were added | Amber: "This laptop has been charged … more times than the passport says. Ask the seller why." |
 | Cycles are lower than on the passport | Amber: "This may not be the same battery." |
 | Serial matches, health was entered, and nothing above applies | Green: "Matches", listing what was checked |
 | Serial or health was left blank, and nothing above applies | Grey: "Not enough to tell yet", naming what is missing. Never green. |
 
 If several apply, show each one, worst first. Allowed drop in health = 5 points, plus 0.04 points for each charge cycle added since the
-passport. The 5 points are there because tools disagree: on one Mac at the same moment, Apple's System Information said 90% and our script
+passport, up to 5 more. Without that limit, a laptop with a very worn battery and very many cycles would have matched. The first 5 points are there because tools disagree: on one Mac at the same moment, Apple's System Information said 90% and our script
 said 87.6%. The 0.04 comes from losing about 20 points over 500 cycles. Both are estimates, and the page shows both numbers side by side.
 
 ### 4. Honest wording

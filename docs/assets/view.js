@@ -1,6 +1,6 @@
 // Turns a passport into HTML. Everything from the passport goes through esc(): anyone can write one.
 const VIEW = (() => {
-  const { REPLACE_AT, MAX_CYCLES, esc, forecast, contactHref } = typeof SLP === "undefined" ? require("./app.js") : SLP;
+  const { REPLACE_AT, MAX_CYCLES, esc, forecast, contactHref, lastFour } = typeof SLP === "undefined" ? require("./app.js") : SLP;
   const COLORS = { good: "#128a4b", new: "#128a4b", fair: "#c77700", low: "#c62828", replace: "#c62828" };
 
   const badge = (level, text) => `<span class="badge ${level}">${text}</span>`;
@@ -15,7 +15,7 @@ const VIEW = (() => {
       case "listed": return badge("ok", `✅ Signed by ${esc(verdict.name)}`) +
         `<p class="says">We know this shop, and nothing changed since it signed. It could still be wrong, so <button type="button" class="link" data-go-check>check the laptop yourself</button>.</p>`;
       case "unlisted": return badge("warn", "⚠️ We don't know this shop") +
-        alert("warn", `It calls itself “${shop}”.`, `Ask the shop for its code and check that it is <b class="code">${code}</b>.`) + unconfirmed;
+        alert("warn", `It calls itself “${shop}”.`, `Find the shop's phone number or website yourself and ask for its code. It should be <b class="code">${code}</b>. Don't use a contact from this page or the label.`) + unconfirmed;
       case "nolist": return badge("warn", "⚠️ Signed, but we couldn't check the shop list") +
         alert("warn", `It calls itself “${shop}”.`, "Check your connection and reload the page.") + unconfirmed;
       case "impostor": return badge("bad", "⛔ Wrong signature") +
@@ -25,7 +25,7 @@ const VIEW = (() => {
       case "unsigned": return badge("bad", "⛔ Not signed") +
         alert("bad", "Nobody signed this. Anyone could have made it.", DONT_RELY);
       default: return badge("bad", "This passport can't be read") +
-        alert("bad", "The link is damaged or isn't a passport.", "Scan the label again, or ask the seller for a new link.");
+        alert("bad", "The link was damaged or cut off, or it isn't a passport.", "Scan the label again, or ask the seller for a new link.");
     }
   }
 
@@ -71,7 +71,7 @@ const VIEW = (() => {
     <form id="laptop">
       ${field("serial", "Last 4 of the serial number", "like 7K3P")}
       <div data-for="chromebook mac">${field("health", "Battery health %", "like 90")}</div>
-      <div class="two" data-for="windows" hidden>${field("full", "Full charge capacity", "like 41,440 mWh")}${field("design", "Design capacity", "like 45,000 mWh")}</div>
+      <div class="two" data-for="windows" hidden>${field("design", "Design capacity", "like 45,000 mWh")}${field("full", "Full charge capacity", "like 41,440 mWh")}</div>
       ${field("cycles", "Cycle count", "like 250")}
       <button class="btn primary" style="margin-top:14px">Compare with the passport</button>
     </form>
@@ -86,7 +86,7 @@ const VIEW = (() => {
     const row = (name, passport, seen) => `<div class="row"><span class="k">${name}</span><span class="v">${esc(passport)} → ${esc(seen)}</span></div>`;
     return list.map(f => `<div class="alert ${LEVELS[f.level][0]}">${LEVELS[f.level][1]} <b>${esc(f.text)}</b></div>`).join("") +
       `<p class="says">Passport → this laptop</p>` +
-      row("Serial ends in", record.serial, laptop.serial.trim().slice(-4).toUpperCase() || "blank") +
+      row("Serial ends in", record.serial, lastFour(laptop.serial) || "blank") +
       row("Battery health", record.health + "%", laptop.health === null ? "blank" : laptop.health + "%") +
       row("Charge cycles", record.cycles ?? "not reported", laptop.cycles ?? "blank");
   }
@@ -138,6 +138,8 @@ const VIEW = (() => {
   </section>`;
   }
 
-  return { result, passport, findings };
+  const swapped = () => alert("warn", "Full charge capacity is much higher than design capacity.", "Did the two numbers get swapped?");
+
+  return { result, passport, findings, swapped };
 })();
 if (typeof module !== "undefined") module.exports = VIEW;

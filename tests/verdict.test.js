@@ -19,3 +19,7 @@ test("the published samples give the promised results", async () => {
   const of = async id => PASS.verdict(await PASS.open(p[id]), list).kind;
   assert.equal(await of("SLP-0042"), "listed"); assert.equal(await of("edited"), "changed"); assert.equal(await of("impostor"), "impostor");
 });
+test("shop names that differ only in vowel signs are different shops", () => {
+  const kind = (listed, shop) => PASS.verdict({ state: "signed", publicKey: "new", record: { shop } }, [{ name: listed, keys: ["old"] }]).kind;
+  assert.equal(kind("कला", "कील"), "unlisted"); assert.equal(kind("ร้านดี", "ร้านดู"), "unlisted"); assert.equal(kind("कला", " कला "), "impostor");
+});

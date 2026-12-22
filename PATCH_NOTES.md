@@ -6,8 +6,8 @@ The starting point is commit `3ab4950`. Everything below was added after it. You
 
 ## Added
 
-- **Signed passports.** Each shop signs with its own key, made in its browser. Change any part of a signed link and the page says it was changed.
-- **A check for the buyer.** Enter the end of the serial number, battery health and charge cycles. The page says whether they match the passport. It never says "Matches" without the serial number, so a label moved to another laptop is caught.
+- **Signed passports.** Each shop signs with its own key, made in its browser. Change any part of a signed link and the page refuses it.
+- **A check for the buyer.** Enter the end of the serial number, battery health and charge cycles. The page says whether they match the passport. It never says "Matches" without the serial number, so a label moved to another laptop is caught. It also warns you if the laptop was charged far more often than the passport says.
 - **Any repair shop can take part.** Before, only the person who owned this repo could register a laptop. Shops we don't know show as yellow, with a code the buyer can check with the shop.
 - **A label you can print** for each passport, 2.5 × 3.5 inches.
 - **"See it catch a fake"** on the home page: one real passport and three fakes.

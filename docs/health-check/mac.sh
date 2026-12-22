@@ -20,7 +20,13 @@ echo "Health:       $health %"
 echo "Cycles:       $cycles"
 echo "Serial ends:  ${serial: -4}  (check it against the label)"
 
-enc() { python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))' "$1"; }
+enc() { # no python here: Macs don't come with it
+  local LC_ALL=C text="$1" i c
+  for ((i = 0; i < ${#text}; i++)); do
+    c="${text:i:1}"
+    case "$c" in [a-zA-Z0-9._~-]) printf '%s' "$c" ;; *) printf '%%%02X' "$(( $(printf '%d' "'$c") & 255 ))" ;; esac
+  done
+}
 # Only the last 4 of the serial number, and everything after #, which browsers never send to a server.
 url="${SITE}create/#model=$(enc "$model")&source=$(enc "macOS battery controller")&design=$design&full=$full&cycles=$cycles&serial=$(enc "${serial: -4}")"
 echo "Opening Repair Station: $url"

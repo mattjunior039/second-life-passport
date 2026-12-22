@@ -1,12 +1,15 @@
 (async () => {
-  const { esc, num } = SLP;
   const $ = id => document.getElementById(id);
   const MAX_SQUARES = 101; // more than this is too fine to scan from a printed label
   let shop = null, measured = null;
 
   function stop(text) { $("problem").textContent = text; $("problem").hidden = false; }
-  if (typeof PASS === "undefined" || typeof KEYS === "undefined" || !window.crypto?.subtle || typeof CompressionStream === "undefined")
+  // SLP first: if app.js didn't load, even asking about the others fails.
+  if (typeof SLP === "undefined" || typeof PASS === "undefined" || typeof KEYS === "undefined" || typeof qrcode === "undefined")
+    return stop("Part of this page didn't load. Check your connection and reload the page.");
+  if (!window.crypto?.subtle || typeof CompressionStream === "undefined")
     return stop("This browser is too old to sign passports. Please update it, or try Chrome or Edge.");
+  const { esc, num, whole, lastFour } = SLP;
   const CANT_SAVE = "This browser won't let us save your shop's key. Turn off private browsing, or try Chrome or Edge.";
 
   // --- The shop ---
@@ -17,14 +20,19 @@
     const key = await PASS.publicKey(shop.keys);
     $("signerName").textContent = shop.name;
     $("signerCode").textContent = await PASS.code(key);
-    let listed = false;
-    try { listed = (await (await fetch("../data/shops.json", { cache: "no-store" })).json()).some(s => s.keys.includes(key)); } catch { /* shown as not listed */ }
+    let shops = null;
+    try { shops = await (await fetch("../data/shops.json", { cache: "no-store" })).json(); } catch { /* the message says so */ }
     const issue = "https://github.com/mattjunior039/second-life-passport/issues/new?" + new URLSearchParams({
       title: `List our shop: ${shop.name}`,
       body: `Shop name: ${shop.name}\nShop code: ${await PASS.code(key)}\nPublic key: ${key}\n\nHow can we confirm this is your shop? (a school web page, for example)\n`,
     });
-    $("listing").innerHTML = listed ? "Your shop is on our list, so buyers see a green result."
-      : `Buyers will see “We don't know this shop” and can check your shop code with you. <a href="${esc(issue)}" target="_blank" rel="noopener">Ask to be listed</a> (needs a GitHub account).`;
+    const ask = `<a href="${esc(issue)}" target="_blank" rel="noopener">Ask to be listed</a> (needs a GitHub account)`;
+    $("listing").innerHTML = {
+      listed: "Your shop is on our list, so buyers see a green result.",
+      nolist: "We couldn't load the shop list, so we can't tell what buyers will see. Check your connection and reload.",
+      impostor: `<b class="wrong">Don't print labels yet. Buyers would see a red “Wrong signature”.</b> A listed shop uses this name with a different key. If that's your shop and you lost the key: ${ask} with the new one. If not, choose another name.`,
+      unlisted: `Buyers will see “We don't know this shop” and can check your shop code with you. ${ask}.`,
+    }[PASS.verdict({ state: "signed", publicKey: key, record: { shop: shop.name } }, shops).kind];
   }
 
   $("shopForm").addEventListener("submit", async event => {
@@ -33,10 +41,11 @@
     if (!/[\p{L}\p{N}]/u.test(name)) { $("shopWrong").textContent = "Shop name needs at least one letter or number."; return; }
     if (contact && !SLP.contactHref(contact)) { $("shopWrong").textContent = "Contact must be an email address or an https:// link."; return; }
     try {
-      const saved = await KEYS.load(); // keep the same key when only the name changes, or another tab made one
-      shop = { name, contact, keys: saved ? saved.keys : await PASS.newKeys() };
-      await KEYS.save(shop);
-    } catch { shop = null; $("shopWrong").textContent = CANT_SAVE; return; }
+      const saved = await KEYS.load() || shop; // keep the same key when only the name changes, or another tab made one
+      const next = { name, contact, keys: saved ? saved.keys : await PASS.newKeys() };
+      await KEYS.save(next);
+      shop = next;
+    } catch { $("shopWrong").textContent = CANT_SAVE; return; }
     $("shopWrong").textContent = "";
     navigator.storage?.persist?.().catch(() => {});
     await showShop();
@@ -51,7 +60,7 @@
   $("repairs").innerHTML = [1, 2, 3, 4].map(n => `<div class="repair"><input id="repair${n}" maxlength="60" aria-label="Repair ${n}" placeholder="${n === 1 ? "What you fixed" : ""}">
     <label class="tick"><input type="checkbox" id="genuine${n}"> Used a genuine part</label></div>`).join("");
 
-  const cycles = () => $("noCycles").checked ? null : num($("cycles").value);
+  const cycles = () => $("noCycles").checked ? null : whole($("cycles").value);
   function update() {
     $("cycles").disabled = $("noCycles").checked;
     const health = num($("health").value), ready = health > 0 && ($("noCycles").checked || cycles() !== null);
@@ -61,8 +70,9 @@
     $("fc").textContent = ready ? f.text : "Enter the battery numbers.";
   }
   function healthFromCapacities() {
-    const full = num($("full").value), design = num($("design").value);
-    if (full && design) $("health").value = SLP.healthFrom({ full, design });
+    const full = whole($("full").value), design = whole($("design").value), wrong = Boolean(full && design && SLP.swapped(full, design));
+    $("wrong").textContent = wrong ? "Full charge capacity is much higher than design capacity. Did the two numbers get swapped?" : "";
+    if (full && design) $("health").value = wrong ? "" : SLP.healthFrom({ full, design });
   }
   for (const id of ["full", "design"]) $(id).addEventListener("input", healthFromCapacities);
 
@@ -75,6 +85,7 @@
     healthFromCapacities();
     measured = { health: num($("health").value), cycles: cycles(), source: $("source").value };
   }
+  $("serial").addEventListener("change", () => { $("serial").value = lastFour($("serial").value); });
   $("laptop").addEventListener("input", update);
   update();
 
@@ -92,7 +103,7 @@
     $("wrong").textContent = "";
     const health = num($("health").value), source = $("source").value;
     const record = {
-      id: newId(), serial: $("serial").value.trim().toUpperCase(), model: $("model").value.trim(), date: today(),
+      id: newId(), serial: lastFour($("serial").value), model: $("model").value.trim(), date: today(),
       health: health ?? NaN, cycles: $("noCycles").checked ? null : cycles() ?? NaN, source,
       typed: !(measured && measured.health === health && measured.cycles === cycles() && measured.source === source),
       repairs: [1, 2, 3, 4].map(n => ({ text: $("repair" + n).value.trim(), genuine: $("genuine" + n).checked })).filter(r => r.text),
@@ -113,6 +124,7 @@
         <button type="button" class="btn" id="copy">Copy link</button>
         <button type="button" class="btn" id="print">Print label</button>
       </div>
+      <p class="says">For the laptop with a serial number ending in <b>${esc(record.serial)}</b>.</p>
       <p class="says">Save the link or label now. This page doesn't keep a copy.</p>`;
     // The code itself prints 50 mm wide; the drawing adds a blank edge of 4 squares on each side.
     $("label").innerHTML = `<div style="width:${50 * (qr.squares + 8) / qr.squares}mm">${qr.svg}</div>
@@ -127,5 +139,6 @@
   });
 
   try { shop = await KEYS.load(); } catch { return stop(CANT_SAVE); }
+  $("problem").hidden = true;
   await showShop();
 })();

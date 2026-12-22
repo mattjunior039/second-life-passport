@@ -11,7 +11,8 @@ const SLP = (() => {
   // In 28 published battery reports with over a year of history, most batteries lost 0 to 13 points in a year.
   // Each laptop's own trend, or its charge count, didn't predict that any better.
   const LOST_IN_A_YEAR = 13;
-  function outlook(health, cycles) {
+  function outlook(health, cycles, service) {
+    if (service) return { status: "bad", text: "The laptop itself says this battery needs service." };
     if (health < REPLACE_AT) return { status: "bad", text: `Below ${REPLACE_AT}%, so expect to need a new battery.` };
     if (cycles > MAX_CYCLES) return { status: "bad", text: `Over ${MAX_CYCLES} charges, so expect to need a new battery.` };
     const best = Math.min(100, Math.round(health));
@@ -19,7 +20,7 @@ const SLP = (() => {
   }
 
   function siteRoot() {
-    const path = location.pathname.replace(/(p|create)\/(index\.html)?$/, "");
+    const path = location.pathname.replace(/(p|create|health-check)\/(index\.html)?$/, "");
     return location.origin + path.replace(/index\.html$/, "");
   }
 

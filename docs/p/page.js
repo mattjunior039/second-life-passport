@@ -26,7 +26,7 @@ window.addEventListener("hashchange", function () { location.reload(); });
   function recall() { try { var last = JSON.parse(localStorage.getItem(LAST)); return Date.now() - last.at < DAY ? last.payload : null; } catch (e) { return null; } }
 
   var hash = new URLSearchParams(location.hash.slice(1));
-  var id = new URLSearchParams(location.search).get("id");
+  var search = new URLSearchParams(location.search), id = search.get("id");
   var sent = /^([0-9A-Z]{4})_(\d+(?:\.\d+)?)_(\d*)$/.exec(hash.get("c") || "");
   var payload = null, opened;
   if (hash.get("d")) {
@@ -47,9 +47,9 @@ window.addEventListener("hashchange", function () { location.reload(); });
   try { shops = await load("shops.json"); } catch (e) { /* the result says the list didn't load */ }
 
   var verdict = PASS.verdict(opened, shops);
-  var result = VIEW.result(verdict, opened);
+  var result = VIEW.result(verdict, opened) + VIEW.seller(search.get("seller"));
   app.innerHTML = verdict.level === "red" ? '<section class="hero">' + result + "</section>" : VIEW.passport(opened.record, result, !hash.has("s") && !sent && opened.state === "signed" && opened.record.id === "SLP-0042");
-  remember(verdict.level === "red" ? null : payload);
+  if (!sent) remember(verdict.level === "red" ? null : payload);
   if (verdict.level === "red") return;
 
   // The buyer's check
@@ -92,9 +92,10 @@ window.addEventListener("hashchange", function () { location.reload(); });
     byId("report").value = "";
     if (!file) return;
     try { found = REPORT.read(await file.text()); } catch (e) { /* same message as a file we don't know */ }
-    if (!found) { byId("findings").innerHTML = VIEW.notReport(); return; }
+    if (!found) { byId("health").value = byId("cycles").value = ""; byId("findings").innerHTML = VIEW.notReport(); return; }
     fill(found.health, found.cycles);
-    if (byId("serial").value.trim()) compare(); else byId("serial").focus();
+    compare(); // without a serial number, this asks for it
+    if (!byId("serial").value.trim()) byId("serial").focus({ preventScroll: true });
   });
   if (sent) {
     byId("serial").value = sent[1]; fill(Number(sent[2]), sent[3] ? Number(sent[3]) : null);

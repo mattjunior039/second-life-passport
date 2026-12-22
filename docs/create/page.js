@@ -77,8 +77,10 @@
   for (const id of ["full", "design"]) $(id).addEventListener("input", healthFromCapacities);
 
   // Numbers read from the laptop's own report. If the shop changes them afterwards, the passport says "typed in".
+  let lastModel = "";
   function use({ model, source, health, cycles: count }) {
-    if (model) $("model").value = model;
+    if (model || $("model").value === lastModel) $("model").value = model || ""; // keep a name the shop typed, not the last laptop's
+    lastModel = model || "";
     if ([...$("source").options].some(o => o.value === source)) $("source").value = source;
     $("health").value = health; $("cycles").value = count ?? ""; $("noCycles").checked = count === null;
     measured = { health: num($("health").value), cycles: cycles(), source: $("source").value };
@@ -91,7 +93,8 @@
     let found = null;
     try { found = REPORT.read(await file.text()); } catch { /* same message as a file we don't know */ }
     $("wrong").textContent = found ? "" : "We couldn't read that as a battery report. You can type the numbers instead.";
-    if (found) use({ model: found.model.slice(0, 40), source: found.kind === "windows" ? "Windows battery report (powercfg)" : "ChromeOS Diagnostics", health: found.health, cycles: found.cycles });
+    if (!found) { $("health").value = $("cycles").value = ""; $("noCycles").checked = false; measured = null; update(); return; } // these belonged to the last laptop
+    use({ model: found.model.slice(0, 40), source: REPORT.SOURCES[found.kind], health: found.health, cycles: found.cycles });
   });
   // "Check a laptop" sends its numbers after the #, which browsers never send to a server.
   const sent = new URLSearchParams(location.hash.slice(1));

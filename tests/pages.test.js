@@ -37,3 +37,10 @@ test("every link and picture on a page exists", () => {
     assert.ok(fs.existsSync(url.endsWith("/") ? path.join(target, "index.html") : target), `${page || "home"} links to ${url}`);
   }
 });
+test("codes and links made on any page point to a passport page that exists", () => {
+  const { siteRoot } = require("../docs/assets/app.js");
+  for (const base of ["https://a.test/", "https://a.test/second-life-passport/"]) for (const page of ["", "p/", "create/", "health-check/", "health-check/index.html"]) {
+    global.location = new URL(base + page + "?x=1#y");
+    try { assert.equal(siteRoot(), base, page); } finally { delete global.location; }
+  }
+});

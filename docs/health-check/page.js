@@ -5,12 +5,11 @@
     return;
   }
   const { esc, num, whole, lastFour } = SLP;
-  const SOURCES = { chromebook: "ChromeOS Diagnostics", windows: "Windows battery report (powercfg)", mac: "macOS System Information" };
   let laptop = null; // what the report said
 
   // --- Which laptop ---
   $("device").innerHTML = VIEW.DEVICES;
-  $("steps").innerHTML = VIEW.steps();
+  $("steps").innerHTML = VIEW.steps(true);
   function showDevice() {
     document.querySelectorAll("[data-for]").forEach(part => { part.hidden = !part.dataset.for.split(" ").includes($("device").value); });
   }
@@ -48,7 +47,7 @@
 
   function show(found, sample) {
     laptop = found;
-    const { status } = SLP.outlook(found.health, found.cycles), long = found.history.length > 1;
+    const { status } = SLP.outlook(found.health, found.cycles, found.service), long = found.history.length > 1;
     const [look, words, ask] = {
       good: ["ok", "✅ Healthy battery", "Ask why they're selling it, and check the screen, keys and ports yourself."],
       fair: ["warn", "⚠️ Some wear", "Ask how long it really lasts on one charge."],
@@ -65,7 +64,7 @@
       <p class="source">${found.typed ? "Typed in by you." : `Read from the laptop's own report${found.made ? `, made on ${esc(found.made)}` : ""}.`} It covers the battery only, not the rest of the laptop.</p>`;
     drawChart();
     $("match").hidden = $("shop").hidden = false;
-    $("station").href = "../create/#" + new URLSearchParams({ model: (found.model || "").slice(0, 40), source: SOURCES[found.kind] || "", health: found.health, cycles: found.cycles ?? "" });
+    $("station").href = "../create/#" + new URLSearchParams({ model: (found.model || "").slice(0, 40), source: REPORT.SOURCES[found.kind], health: found.health, cycles: found.cycles ?? "" });
     $("station").parentElement.hidden = Boolean(sample || found.typed);
     drawCode();
     $("result").focus({ preventScroll: true });
@@ -81,28 +80,38 @@
   $("serial").addEventListener("input", drawCode);
 
   // --- Ways in ---
+  // Never leave one laptop's result up beside another laptop's problem.
+  const empty = $("result").innerHTML;
+  function fail(message) {
+    laptop = null;
+    $("result").innerHTML = empty;
+    $("match").hidden = $("shop").hidden = true;
+    $("wrong").textContent = message;
+  }
   function open(text, sample) {
     const found = REPORT.read(text);
     if (found) return show(found, sample);
-    $("wrong").textContent = "We couldn't read that as a battery report. Check the steps above, or type the numbers instead.";
+    fail("We couldn't read that as a battery report. Check the steps above, or type the numbers instead.");
   }
   async function openFile(file) {
     if (!file) return;
-    try { open(await file.text()); } catch { $("wrong").textContent = "This browser couldn't open that file. Try again, or type the numbers instead."; }
+    try { open(await file.text()); } catch { fail("This browser couldn't open that file. Try again, or type the numbers instead."); }
   }
   $("report").addEventListener("change", () => { openFile($("report").files[0]); $("report").value = ""; });
   $("paste").addEventListener("input", () => { if ($("paste").value.trim()) open($("paste").value); });
+  $("paste").addEventListener("focus", () => $("paste").select()); // so a second laptop's text replaces the first
   // Dropping anywhere works. Without this, the browser would leave the page to show the file.
   window.addEventListener("dragover", event => { event.preventDefault(); $("drop").classList.add("over"); });
   window.addEventListener("dragleave", () => $("drop").classList.remove("over"));
   window.addEventListener("drop", event => { event.preventDefault(); $("drop").classList.remove("over"); openFile(event.dataTransfer.files[0]); });
-  $("sample").addEventListener("click", async () => {
-    try { open(await (await fetch("sample-report.html")).text(), true); } catch { $("wrong").textContent = "The sample didn't load. Check your connection and try again."; }
+  $("result").addEventListener("click", async event => {
+    if (event.target.id !== "sample") return;
+    try { open(await (await fetch("sample-report.html")).text(), true); } catch { fail("The sample didn't load. Check your connection and try again."); }
   });
   $("typed").addEventListener("submit", event => {
     event.preventDefault();
-    const health = num($("health").value), cycles = whole($("cycles").value);
-    if (!(health > 0 && health <= 120)) { $("wrong").textContent = "Battery health should be a number between 1 and 120."; return; }
+    const health = num($("health").value), count = whole($("cycles").value), cycles = count === null ? null : Math.round(count);
+    if (!(health > 0 && health <= 120)) return fail("Battery health should be a number between 1 and 120.");
     show({ kind: $("device").value, health, cycles: cycles === 0 && health < 95 ? null : cycles, made: null, model: "", history: [], typed: true });
   });
 

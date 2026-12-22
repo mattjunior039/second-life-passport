@@ -58,3 +58,8 @@ test("a buyer is told not to ask the forger", () => {
 test("a cut-off link that can't be read says so", () => {
   assert.match(VIEW.result({ level: "red", kind: "unreadable" }, {}), /cut off/);
 });
+test("each seller's passport ends with what was really going on", () => {
+  assert.match(VIEW.seller("a"), /87%[\s\S]*99%/); assert.match(VIEW.seller("b"), /honest/i); assert.match(VIEW.seller("c"), /doesn't exist/);
+  assert.equal(VIEW.seller(null), ""); assert.equal(VIEW.seller("<b>"), ""); assert.equal(VIEW.seller("constructor"), "");
+});
+test("the passport page never asks for text it has no box for", () => { assert.doesNotMatch(VIEW.passport(REC, ""), /copy it/); assert.match(VIEW.steps(true), /copy it/); });

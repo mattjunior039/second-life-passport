@@ -1,6 +1,6 @@
 # Patch notes: December 2026
 
-**In November, anyone could fake a passport, and the site was no use without one.** Now fakes are caught, and you can check any laptop that can show its battery health, with or without a passport.
+**In November, anyone could fake a passport, and the site was no use without one.** Now a changed or unsigned passport is refused, a shop we don't know is flagged, and you can check any laptop that can show its battery health, with or without a passport.
 
 The same made-up link, opened in both versions:
 
@@ -24,7 +24,7 @@ The starting point is commit `3ab4950`. Everything below was added after it. You
 
 ## Changed
 
-- **The battery forecast now comes from real batteries.** "About 4 school years" was our own guess. We read 142 battery reports that people had published on GitHub and used the 28 with over a year of history. Most of those batteries lost 0 to 13 points in a year, so the page now shows a range. About 3 in 4 stayed inside it.
+- **The battery forecast now comes from real batteries.** "About 4 school years" was our own guess. We read 142 battery reports that people had published on GitHub and used the 28 with enough history to look back a year. Most of those batteries lost 0 to 13 points, so the page now shows a range. About 3 in 4 stayed inside it. [See the numbers](design/battery-study.md).
 - **The page says only what it knows.** "Erased & verified" is now "The shop says it was erased". "Measured, not typed" is now "Typed in by the shop", or "The shop says this came from the laptop's own report".
 - **Fakes show no claims.** If a passport was changed or never signed, the page hides its battery and repair details.
 - **Links made in November stop working as passports.** They were never signed, so they now show as "Not signed".

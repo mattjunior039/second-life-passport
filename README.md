@@ -10,7 +10,7 @@ Student prototype, started for the KnoPro × Lenovo *Second Life, Smarter Tech* 
 
 [Check a laptop](https://mattjunior039.github.io/second-life-passport/health-check/) reads a Windows battery report (`powercfg /batteryreport`), a Chromebook Diagnostics log, or the Power page of a Mac's System Information. The file is read in the browser and never uploaded.
 
-The forecast is a range, not a date. In 28 published reports with over a year of history, most batteries lost 0 to 13 points in a year. Each laptop's own trend, or its charge count, didn't predict that any better, so we don't pretend it does.
+The forecast is a range, not a date. In 28 published reports with enough history, most batteries lost 0 to 13 points in a year ([the numbers](design/battery-study.md)). Each laptop's own trend, or its charge count, didn't predict that any better, so we don't pretend it does.
 
 ## Passports
 

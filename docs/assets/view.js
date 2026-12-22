@@ -31,8 +31,8 @@ const VIEW = (() => {
 
   const LENOVO = "https://www.lenovo.com/gb/en/solutions/sustainability-solutions/climate-action/certified-refurbishment-services/";
   // Shared by passports and the check for any laptop.
-  function battery({ health, cycles }, below = "") {
-    const o = outlook(health, cycles);
+  function battery({ health, cycles, service }, below = "") {
+    const o = outlook(health, cycles, service);
     return `
     <div class="big">${esc(health)}%<small> of its original capacity</small></div>
     <div class="bar"><span style="width:${Math.min(100, health)}%;background:${COLORS[o.status]}"></span><i class="mark" style="left:${REPLACE_AT}%"></i></div>
@@ -51,10 +51,11 @@ const VIEW = (() => {
   const STEPS = {
     chromebook: `<li>Open the launcher and search for <b>Diagnostics</b>.</li><li>Read <b>Battery health</b> and <b>Cycle count</b>, or press <b>Session log</b> to save a file.</li>`,
     windows: `<li>Open <b>Command Prompt</b>, type <span class="code">powercfg /batteryreport</span> and press Enter.</li><li>It tells you where it saved <b>battery-report.html</b>.</li>`,
-    mac: `<li>Hold <b>Option</b>, open the Apple menu and choose <b>System Information</b>.</li><li>Click <b>Power</b>, then select all the text and copy it.</li>`,
+    mac: `<li>Hold <b>Option</b>, open the Apple menu and choose <b>System Information</b>.</li><li>Click <b>Power</b> and read <b>Maximum Capacity</b> and <b>Cycle Count</b>.</li>`,
   };
   const DEVICES = `<option value="chromebook">Chromebook</option><option value="windows">Windows</option><option value="mac">Mac</option>`;
-  const steps = () => Object.keys(STEPS).map(kind => `<ol class="steps" data-for="${kind}" hidden>${STEPS[kind]}</ol>`).join("");
+  const COPY = `<li>Hold <b>Option</b>, open the Apple menu and choose <b>System Information</b>.</li><li>Click <b>Power</b>, then select all the text and copy it.</li>`;
+  const steps = canPaste => Object.keys(STEPS).map(kind => `<ol class="steps" data-for="${kind}" hidden>${canPaste && kind === "mac" ? COPY : STEPS[kind]}</ol>`).join("");
 
   // The buyer's own check. page.js shows the steps and fields for the chosen laptop and compares the numbers.
   const checkCard = (record, sample) => `
@@ -143,8 +144,16 @@ const VIEW = (() => {
 
   const swapped = () => alert("warn", "Full charge capacity is much higher than design capacity.", "Did the two numbers get swapped?");
 
+  // For the home page's three sellers. Any other name shows nothing.
+  const SELLERS = new Map([
+    ["a", "Seller A changed the battery from 87% to 99% after the shop signed it. That broke the signature."],
+    ["b", "Seller B is the honest one. The lowest battery number was the only one we could trust."],
+    ["c", "Seller C's laptop doesn't exist. In November, this site showed the same link as “Erased &amp; verified”."],
+  ]);
+  const seller = who => SELLERS.has(who) ? `<div class="alert grey"><b>What was going on?</b><p>${SELLERS.get(who)}</p><p><a href="../#quiz">See the other sellers</a></p></div>` : "";
+
   const notReport = () => alert("warn", "We couldn't read that as a battery report.", "Check the steps, or type the numbers instead.");
 
-  return { result, passport, findings, swapped, notReport, battery, steps, DEVICES };
+  return { result, passport, findings, swapped, notReport, seller, battery, steps, DEVICES };
 })();
 if (typeof module !== "undefined") module.exports = VIEW;

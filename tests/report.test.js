@@ -46,3 +46,29 @@ test("a new battery starts a new history", () => {
   const c = REPORT.change(swapped); assert.equal(c.replaced, history[40].date); assert.equal(c.from, history[40].date); assert.ok(c.lost > 3 && c.lost < 7, String(c.lost));
   assert.equal(REPORT.change(history.map((h, i) => i < 63 ? { ...h, health: 60 } : h)).replaced, history[63].date, "even when it is too new for a trend");
 });
+test("a battery that is only half described is refused", () => {
+  const two = (design, full) => file("windows.html").replace(/(DESIGN CAPACITY<\/span><\/td><td>45,000 mWh\s*<\/td>)/, `$1<td>${design}</td>`).replace(/(FULL CHARGE CAPACITY<\/span><\/td><td>38,250 mWh\s*<\/td>)/, `$1<td>${full}</td>`);
+  for (const [design, full] of [["0 mWh", "15,000 mWh"], ["-", "15,000 mWh"], ["15,000 mWh", "-"]]) assert.equal(REPORT.read(two(design, full)), null, design + " " + full);
+  assert.equal(REPORT.read(two("-", "-")).health, 85, "an empty second slot is fine");
+});
+test("a Mac that asks for service never looks healthy", () => {
+  const r = REPORT.read(file("mac.txt").replace("Normal", "Service Recommended").replace("90%", "96%"));
+  assert.equal(r.service, true); assert.equal(require("../docs/assets/app.js").outlook(r.health, r.cycles, r.service).status, "bad");
+  assert.equal(REPORT.read(file("mac.txt")).service, false);
+});
+test("two Macs pasted together are refused", () => { assert.equal(REPORT.read(file("mac.txt") + file("mac.txt").replace("90%", "62%")), null); });
+test("an empty line never borrows the next one", () => {
+  const r = REPORT.read(file("chromebook.txt").replace("Name: Lenovo 100e Chromebook Gen 3", "Name: ").replace("Count: 392", "Count: "));
+  assert.equal(r.model, ""); assert.equal(r.cycles, null);
+});
+test("impossible health is refused, like everywhere else on the site", () => {
+  assert.equal(REPORT.read(file("windows.html").replace("38,250 mWh", "63,000 mWh")), null);
+});
+test("odd spaces inside numbers are still spaces", () => {
+  for (const space of ["&nbsp;", "&#160;", "\u00a0", "\ufffd"]) assert.equal(REPORT.read(file("windows.html").replace("38,250 mWh", `38${space}250 mWh`).replace("45,000 mWh", `45${space}000 mWh`)).health, 85, space);
+});
+test("one bad reading is not a new battery", () => {
+  const { history } = REPORT.read(file("windows.html"));
+  for (const i of [0, 1, 30, 64, 65]) assert.equal(REPORT.change(history.map((h, n) => n === i ? { ...h, health: 55 } : h)).replaced, null, "week " + i);
+  assert.equal(REPORT.change(history.map((h, n) => n === 66 ? { ...h, health: 110 } : h)).replaced, null, "last week");
+});

@@ -58,6 +58,7 @@ html,body{margin:0;background:transparent}svg{display:block;width:1200px;height:
 const screenDir = path.join(__dirname, "..", "docs", "sticker");
 fs.mkdirSync(screenDir, { recursive: true });
 fs.writeFileSync(path.join(screenDir, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Second Life Passport · ${id} sticker</title>
 <style>
 html,body{margin:0;height:100%;background:#2b2d31;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}

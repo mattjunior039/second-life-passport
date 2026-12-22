@@ -86,6 +86,13 @@ const SLP = (() => {
     return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
+  // Only addresses that can't run code: a plain email, or an https link.
+  function contactHref(contact) {
+    const text = String(contact ?? "").trim();
+    if (/^[\w.+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(text)) return "mailto:" + text;
+    try { return new URL(text).protocol === "https:" ? text : null; } catch { return null; }
+  }
+
   function qrSvg(text, cell = 4) {
     const qr = qrcode(0, "M");
     qr.addData(text);
@@ -93,6 +100,6 @@ const SLP = (() => {
     return qr.createSvgTag({ cellSize: cell, margin: 2, scalable: true });
   }
 
-  return { REPLACE_AT, MAX_CYCLES, canonical, fingerprint, healthFrom, forecast, encode, decode, siteRoot, registry, esc, qrSvg };
+  return { REPLACE_AT, MAX_CYCLES, canonical, fingerprint, healthFrom, forecast, encode, decode, siteRoot, registry, esc, contactHref, qrSvg };
 })();
 if (typeof module !== "undefined") module.exports = SLP;

@@ -10,65 +10,90 @@
 <body>
 <div class="topbar"><div class="wrap wide">
   <div class="logo">SL</div>
-  <div class="brand">Second Life Passport · Repair Station<small>Issue a passport in under two minutes</small></div>
+  <div class="brand">Second Life Passport · Repair Station<small>Sign a passport for a laptop you fixed</small></div>
 </div></div>
 
 <main class="wrap wide">
-  <div class="grid">
-    <form id="f" class="card" autocomplete="off">
-      <h2><span class="ico">💻</span> Device</h2>
+  <div id="problem" class="alert warn" hidden></div>
+
+  <section class="card" id="shop" hidden>
+    <h2><span class="ico">🏫</span> Your repair shop</h2>
+    <p class="says">Do this once. Your browser makes a key that signs your passports, and keeps it on this computer.</p>
+    <form id="shopForm" autocomplete="off">
       <div class="two">
-        <div><label>Model</label><input name="model" value="Lenovo 100e Chromebook Gen 3"></div>
-        <div><label>Passport ID</label><input name="pid"></div>
+        <div><label for="shopName">Shop name</label><input id="shopName" maxlength="40" required></div>
+        <div><label for="shopContact">Contact for buyers (optional)</label><input id="shopContact" maxlength="80" placeholder="Email or https:// link"></div>
+      </div>
+      <p class="says">Buyers can see both. Use a shared desk address, not a personal one.</p>
+      <p class="wrong" id="shopWrong" role="alert"></p>
+      <button class="btn primary">Save this shop</button>
+    </form>
+  </section>
+
+  <section class="card" id="signer" hidden>
+    <h2><span class="ico">🏫</span> Signing as</h2>
+    <p><b id="signerName"></b> · shop code <b class="code" id="signerCode"></b> · <button type="button" class="link" id="editShop">Change name or contact</button></p>
+    <p class="says" id="listing"></p>
+  </section>
+
+  <div class="grid" id="station" hidden>
+    <form id="laptop" class="card" autocomplete="off">
+      <h2><span class="ico">💻</span> Laptop</h2>
+      <div class="two">
+        <div><label for="model">Model</label><input id="model" maxlength="40"></div>
+        <div><label for="serial">Last 4 of the serial number</label><input id="serial" maxlength="4"></div>
       </div>
 
-      <h2 style="margin-top:22px"><span class="ico">🔋</span> Battery (from the device's own report)</h2>
-      <label>Source</label>
-      <select name="source">
+      <h2 class="next"><span class="ico">🔋</span> Battery</h2>
+      <p class="says"><a href="../health-check/">Health Check</a> shows where to find these numbers.</p>
+      <label for="source">Where the numbers came from</label>
+      <select id="source">
         <option>ChromeOS Diagnostics</option>
         <option>Windows battery report (powercfg)</option>
         <option>Lenovo Vantage</option>
         <option>macOS battery controller</option>
       </select>
-      <div class="three">
-        <div><label>Health %</label><input name="health" type="number" step="0.1" value="87"></div>
-        <div><label>Cycle count</label><input name="cycles" type="number" value="380"></div>
-        <div><label>Capacity unit</label><input name="unit" value="mWh"></div>
-      </div>
       <div class="two">
-        <div><label>Design capacity (optional)</label><input name="design" type="number"></div>
-        <div><label>Full-charge capacity (optional)</label><input name="full" type="number"></div>
+        <div><label for="health">Health %</label><input id="health" inputmode="decimal"></div>
+        <div><label for="cycles">Cycle count</label><input id="cycles" inputmode="numeric"></div>
       </div>
+      <label class="tick"><input type="checkbox" id="noCycles"> This laptop doesn't report cycles</label>
+      <details><summary>I only have capacities, not a health %</summary>
+        <div class="two">
+          <div><label for="full">Full charge capacity</label><input id="full"></div>
+          <div><label for="design">Design capacity</label><input id="design"></div>
+        </div>
+      </details>
 
-      <h2 style="margin-top:22px"><span class="ico">🛠️</span> Repairs (one per line: Part — what you did)</h2>
-      <textarea name="repairs">Keyboard — Two sticking keys fixed; every key tested.</textarea>
-      <label><input type="checkbox" name="genuine" checked style="width:auto"> Genuine Lenovo parts used</label>
+      <h2 class="next"><span class="ico">🛠️</span> Repairs (up to 4)</h2>
+      <div id="repairs"></div>
 
-      <h2 style="margin-top:22px"><span class="ico">✅</span> Checks passed</h2>
+      <h2 class="next"><span class="ico">✅</span> Checks it passed</h2>
       <div id="checks" class="two"></div>
 
-      <h2 style="margin-top:22px"><span class="ico">🔒</span> Data wipe</h2>
-      <input name="wipe" value="ChromeOS Powerwash + verified">
+      <h2 class="next"><span class="ico">🔒</span> Data wipe</h2>
+      <label for="wipe">How the last owner's data was erased</label>
+      <input id="wipe" maxlength="40" placeholder="like ChromeOS Powerwash">
 
-      <h2 style="margin-top:22px"><span class="ico">✍️</span> Fixer</h2>
-      <div class="two">
-        <div><label>Your name</label><input name="fixer" value="Neil Gupta"></div>
-        <div><label>Repair desk</label><input name="desk" value="Student Repair Desk"></div>
-      </div>
-      <label>Note to the next owner</label>
-      <textarea name="note">Tested every key and port. The battery numbers came straight from the laptop, not from me. Tap the sticker if you need help.</textarea>
+      <h2 class="next"><span class="ico">✍️</span> From you</h2>
+      <label for="fixer">Your first name (optional)</label>
+      <input id="fixer" maxlength="30">
+      <label for="note">Note to the next owner (optional, 140 characters)</label>
+      <textarea id="note" maxlength="140"></textarea>
+
+      <p class="wrong" id="wrong" role="alert"></p>
+      <button class="btn primary">Sign passport</button>
     </form>
 
     <div>
       <div class="card">
-        <h2><span class="ico">🔮</span> Live forecast</h2>
+        <h2><span class="ico">🔮</span> Forecast</h2>
         <div class="big" id="h">–</div>
-        <div class="forecast" id="fc">–</div>
+        <div class="forecast" id="fc">Enter the battery numbers.</div>
       </div>
-      <div class="card">
+      <div class="card" id="out" aria-live="polite">
         <h2><span class="ico">🏷️</span> Passport</h2>
-        <button class="btn primary" id="issue" type="button">Issue passport</button>
-        <div id="out" style="margin-top:14px"></div>
+        <p class="says">Your signed passport will show up here.</p>
       </div>
     </div>
   </div>
@@ -76,6 +101,8 @@
 
 <script src="../assets/vendor/qrcode.js"></script>
 <script src="../assets/app.js"></script>
+<script src="../assets/passport.js"></script>
+<script src="../assets/keys.js"></script>
 <script src="page.js"></script>
 </body>
 </html>

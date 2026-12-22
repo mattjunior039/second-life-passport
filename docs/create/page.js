@@ -1,57 +1,125 @@
-const CHECKS = ["Display", "Keyboard", "Touchpad", "Ports", "Wi-Fi & Bluetooth", "Camera & mic", "Storage", "Charging"];
-const form = document.getElementById("f");
-const q = new URLSearchParams(location.search);
+(async () => {
+  const { esc, num } = SLP;
+  const $ = id => document.getElementById(id);
+  const MAX_SQUARES = 101; // more than this is too fine to scan from a printed label
+  let shop = null, measured = null;
 
-document.getElementById("checks").innerHTML = CHECKS.map(c =>
-  `<label style="margin:4px 0;color:var(--ink);font-weight:500"><input type="checkbox" name="check" value="${c}" checked style="width:auto"> ${c}</label>`).join("");
-form.pid.value = "SLP-" + String(Math.floor(1000 + Math.random() * 9000));
+  function stop(text) { $("problem").textContent = text; $("problem").hidden = false; }
+  if (typeof PASS === "undefined" || typeof KEYS === "undefined" || !window.crypto?.subtle || typeof CompressionStream === "undefined")
+    return stop("This browser is too old to sign passports. Please update it, or try Chrome or Edge.");
+  const CANT_SAVE = "This browser won't let us save your shop's key. Turn off private browsing, or try Chrome or Edge.";
 
-// Health-check scripts open this page with measured values in the URL.
-for (const k of ["model", "source", "health", "cycles", "design", "full", "unit"]) {
-  if (q.get(k)) form[k].value = q.get(k);
-}
-if (q.get("design") && q.get("full")) form.health.value = SLP.healthFrom({ design: +q.get("design"), full: +q.get("full") });
+  // --- The shop ---
+  async function showShop() {
+    $("shop").hidden = Boolean(shop);
+    $("signer").hidden = $("station").hidden = !shop;
+    if (!shop) return;
+    const key = await PASS.publicKey(shop.keys);
+    $("signerName").textContent = shop.name;
+    $("signerCode").textContent = await PASS.code(key);
+    let listed = false;
+    try { listed = (await (await fetch("../data/shops.json", { cache: "no-store" })).json()).some(s => s.keys.includes(key)); } catch { /* shown as not listed */ }
+    const issue = "https://github.com/mattjunior039/second-life-passport/issues/new?" + new URLSearchParams({
+      title: `List our shop: ${shop.name}`,
+      body: `Shop name: ${shop.name}\nShop code: ${await PASS.code(key)}\nPublic key: ${key}\n\nHow can we confirm this is your shop? (a school web page, for example)\n`,
+    });
+    $("listing").innerHTML = listed ? "Your shop is on our list, so buyers see a green result."
+      : `Buyers will see “We don't know this shop” and can check your shop code with you. <a href="${esc(issue)}" target="_blank" rel="noopener">Ask to be listed</a> (needs a GitHub account).`;
+  }
 
-function today() { return new Date().toLocaleDateString("en-US", { month: "short", year: "numeric" }); }
+  $("shopForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const name = $("shopName").value.trim(), contact = $("shopContact").value.trim();
+    if (!/[\p{L}\p{N}]/u.test(name)) { $("shopWrong").textContent = "Shop name needs at least one letter or number."; return; }
+    if (contact && !SLP.contactHref(contact)) { $("shopWrong").textContent = "Contact must be an email address or an https:// link."; return; }
+    try {
+      const saved = await KEYS.load(); // keep the same key when only the name changes, or another tab made one
+      shop = { name, contact, keys: saved ? saved.keys : await PASS.newKeys() };
+      await KEYS.save(shop);
+    } catch { shop = null; $("shopWrong").textContent = CANT_SAVE; return; }
+    $("shopWrong").textContent = "";
+    navigator.storage?.persist?.().catch(() => {});
+    await showShop();
+  });
+  $("editShop").addEventListener("click", () => {
+    $("shopName").value = shop.name; $("shopContact").value = shop.contact;
+    $("shop").hidden = false; $("shopName").focus();
+  });
 
-function battery() {
-  const b = { health: +form.health.value, cycles: +form.cycles.value, source: form.source.value, measured_on: today() };
-  if (form.design.value && form.full.value) Object.assign(b, { design: +form.design.value, full: +form.full.value, unit: form.unit.value });
-  return b;
-}
+  // --- The laptop ---
+  $("checks").innerHTML = PASS.CHECKS.map(c => `<label class="tick"><input type="checkbox" name="check" value="${esc(c)}"> ${esc(c)}</label>`).join("");
+  $("repairs").innerHTML = [1, 2, 3, 4].map(n => `<div class="repair"><input id="repair${n}" maxlength="60" aria-label="Repair ${n}" placeholder="${n === 1 ? "What you fixed" : ""}">
+    <label class="tick"><input type="checkbox" id="genuine${n}"> Used a genuine part</label></div>`).join("");
 
-function update() {
-  const f = SLP.forecast(battery());
-  document.getElementById("h").innerHTML = `${f.health}%<small> health · ${form.cycles.value} cycles</small>`;
-  const fc = document.getElementById("fc");
-  fc.className = "forecast " + f.status;
-  fc.innerHTML = SLP.esc(f.text) + (f.detail ? `<small>${SLP.esc(f.detail)}</small>` : "");
-}
-form.addEventListener("input", update);
-update();
+  const cycles = () => $("noCycles").checked ? null : num($("cycles").value);
+  function update() {
+    $("cycles").disabled = $("noCycles").checked;
+    const health = num($("health").value), ready = health > 0 && ($("noCycles").checked || cycles() !== null);
+    const f = ready && SLP.forecast({ health, cycles: cycles() });
+    $("h").textContent = ready ? `${health}%` : "–";
+    $("fc").className = "forecast " + (ready ? f.status : "");
+    $("fc").textContent = ready ? f.text : "Enter the battery numbers.";
+  }
+  function healthFromCapacities() {
+    const full = num($("full").value), design = num($("design").value);
+    if (full && design) $("health").value = SLP.healthFrom({ full, design });
+  }
+  for (const id of ["full", "design"]) $(id).addEventListener("input", healthFromCapacities);
 
-document.getElementById("issue").addEventListener("click", async () => {
-  const genuine = form.genuine.checked;
-  const record = {
-    id: form.pid.value.trim(),
-    model: form.model.value.trim(),
-    refurbished_on: today(),
-    battery: battery(),
-    wipe: { method: form.wipe.value, date: today() },
-    repairs: form.repairs.value.split("\n").map(s => s.trim()).filter(Boolean).map(line => {
-      const [part, ...rest] = line.split(/\s+[—-]\s+/);
-      return { part, detail: rest.join(" — "), date: today(), genuine };
-    }),
-    checks: [...form.querySelectorAll("[name=check]:checked")].map(c => ({ name: c.value, result: "Passed" })),
-    fixer: { name: form.fixer.value, role: "Student fixer · " + form.desk.value, note: form.note.value },
-    history: [{ date: today(), event: "Health check, data wipe and repairs" }, { date: today(), event: "Passport issued · ready for its second life" }],
-    help: { desk: form.desk.value, battery_guide: "https://www.ifixit.com/Search?query=" + encodeURIComponent(form.model.value), battery_note: "Free step-by-step guides for this model" },
-  };
-  const url = `${SLP.siteRoot()}p/#d=${await SLP.encode(record)}`;
-  const fp = await SLP.fingerprint(record);
-  document.getElementById("out").innerHTML = `
-    <div class="qrbox">${SLP.qrSvg(url, 6)}</div>
-    <p style="text-align:center;font-weight:650;margin:10px 0 4px">Scan to open passport ${SLP.esc(record.id)}</p>
-    <p class="fp" style="text-align:center">Fingerprint ${fp.slice(0, 16)}…</p>
-    <p class="linkout"><a href="${url}" target="_blank">Open passport ↗</a></p>`;
-});
+  // The Health Check scripts open this page with their numbers after the #, which browsers never send to a server.
+  const sent = new URLSearchParams(location.hash.slice(1));
+  if (sent.has("full") && sent.has("design")) {
+    for (const id of ["model", "serial", "full", "design", "cycles"]) $(id).value = sent.get(id) || "";
+    if ([...$("source").options].some(o => o.value === sent.get("source"))) $("source").value = sent.get("source");
+    $("noCycles").checked = !sent.get("cycles");
+    healthFromCapacities();
+    measured = { health: num($("health").value), cycles: cycles(), source: $("source").value };
+  }
+  $("laptop").addEventListener("input", update);
+  update();
+
+  function today() {
+    const d = new Date(), two = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+  }
+  function newId() {
+    const letters = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
+    return "SLP-" + [...crypto.getRandomValues(new Uint8Array(6))].map(b => letters[b % letters.length]).join("");
+  }
+
+  $("laptop").addEventListener("submit", async event => {
+    event.preventDefault();
+    $("wrong").textContent = "";
+    const health = num($("health").value), source = $("source").value;
+    const record = {
+      id: newId(), serial: $("serial").value.trim().toUpperCase(), model: $("model").value.trim(), date: today(),
+      health: health ?? NaN, cycles: $("noCycles").checked ? null : cycles() ?? NaN, source,
+      typed: !(measured && measured.health === health && measured.cycles === cycles() && measured.source === source),
+      repairs: [1, 2, 3, 4].map(n => ({ text: $("repair" + n).value.trim(), genuine: $("genuine" + n).checked })).filter(r => r.text),
+      checks: [...document.querySelectorAll("[name=check]:checked")].map(c => c.value),
+      wipe: $("wipe").value.trim(), shop: shop.name, fixer: $("fixer").value.trim(), contact: shop.contact,
+      note: $("note").value.replace(/\s+/g, " ").trim(),
+    };
+    let link, qr;
+    try { link = `${SLP.siteRoot()}p/#s=${await PASS.sign(record, shop.keys)}`; }
+    catch (error) { $("wrong").textContent = error.message; return; }
+    try { qr = SLP.qr(link); } catch { qr = { squares: Infinity }; } // the library throws when text is too long for any code
+    if (qr.squares > MAX_SQUARES) { $("wrong").textContent = "Please shorten your notes so the code can be scanned."; return; }
+
+    $("out").innerHTML = `<h2><span class="ico">🏷️</span> Passport ${esc(record.id)}</h2>
+      <div class="qrbox">${qr.svg}</div>
+      <div class="actions">
+        <a class="btn primary" href="${esc(link)}" target="_blank" rel="noopener">Open passport</a>
+        <button type="button" class="btn" id="copy">Copy link</button>
+      </div>
+      <p class="says">Save the link or label now. This page doesn't keep a copy.</p>`;
+    $("copy").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(link); $("copy").textContent = "Copied"; }
+      catch { $("copy").textContent = "Couldn't copy. Open the passport and copy its address."; }
+    });
+    $("out").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+
+  try { shop = await KEYS.load(); } catch { return stop(CANT_SAVE); }
+  await showShop();
+})();

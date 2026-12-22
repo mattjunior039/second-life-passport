@@ -8,7 +8,7 @@ const save = (name, data) => fs.writeFileSync(file(name), JSON.stringify(data, n
 
 const SHOP = "Sample Repair Desk (demo)";
 const record = {
-  id: "SLP-0042", serial: "4F2K", model: "Lenovo 100e Chromebook Gen 3", date: "2026-12-22", health: 87, cycles: 380,
+  id: "SLP-0042", serial: "4F2K", model: "Lenovo 100e Chromebook Gen 3", date: "2026-12-21", health: 87, cycles: 380,
   source: "ChromeOS Diagnostics", typed: true, wipe: "ChromeOS Powerwash", shop: SHOP, fixer: "Sam", contact: "",
   repairs: [{ text: "Fixed two sticking keys and tested every key", genuine: true }, { text: "Tightened the loose left hinge", genuine: false }],
   checks: PASS.CHECKS, note: "This is a sample. The laptop, its numbers and Sam are made up. Try the check below.",

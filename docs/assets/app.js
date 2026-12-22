@@ -4,21 +4,6 @@ const SLP = (() => {
   const MAX_CYCLES = 750;          // ...or over 750 cycles
   const CHARGES_PER_SCHOOL_YEAR = 180;
 
-  // Stable JSON: sorted keys so the same record always produces the same fingerprint.
-  function canonical(value) {
-    if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
-    if (value && typeof value === "object") {
-      return `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(",")}}`;
-    }
-    return JSON.stringify(value);
-  }
-
-  async function fingerprint(record) {
-    const bytes = new TextEncoder().encode(canonical(record));
-    const hash = await crypto.subtle.digest("SHA-256", bytes);
-    return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, "0")).join("");
-  }
-
   function healthFrom(battery) {
     if (battery.design && battery.full) return Math.round((battery.full / battery.design) * 1000) / 10;
     return Number(battery.health);
@@ -48,32 +33,6 @@ const SLP = (() => {
       detail: `${Math.round(cyclesLeft)} more full charges until it reaches ${REPLACE_AT}% health or ${MAX_CYCLES} cycles, at about one charge per school day.` };
   }
 
-  // Records travel inside the link (#d=...) so the demo works with no server.
-  // Deflate-compressed + base64url keeps the QR code small enough to scan.
-  async function pipe(bytes, stream) {
-    const out = await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer();
-    return new Uint8Array(out);
-  }
-  function toB64url(bytes) {
-    let s = "";
-    bytes.forEach(b => { s += String.fromCharCode(b); });
-    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
-  function fromB64url(str) {
-    const bin = atob(str.replace(/-/g, "+").replace(/_/g, "/"));
-    return Uint8Array.from(bin, c => c.charCodeAt(0));
-  }
-  async function encode(record) {
-    const raw = new TextEncoder().encode(JSON.stringify(record));
-    return "z" + toB64url(await pipe(raw, new CompressionStream("deflate-raw")));
-  }
-  async function decode(str) {
-    const bytes = str[0] === "z"
-      ? await pipe(fromB64url(str.slice(1)), new DecompressionStream("deflate-raw"))
-      : fromB64url(str);
-    return JSON.parse(new TextDecoder().decode(bytes));
-  }
-
   function siteRoot() {
     const path = location.pathname.replace(/(p|create)\/(index\.html)?$/, "");
     return location.origin + path.replace(/index\.html$/, "");
@@ -96,13 +55,14 @@ const SLP = (() => {
     try { return new URL(text).protocol === "https:" ? text : null; } catch { return null; }
   }
 
-  function qrSvg(text, cell = 4) {
-    const qr = qrcode(0, "M");
-    qr.addData(text);
-    qr.make();
-    return qr.createSvgTag({ cellSize: cell, margin: 2, scalable: true });
+  // Lowest error correction keeps signed links small enough to print.
+  function qr(text) {
+    const code = (typeof qrcode === "undefined" ? require("./vendor/qrcode.js") : qrcode)(0, "L");
+    code.addData(text);
+    code.make();
+    return { svg: code.createSvgTag({ cellSize: 4, margin: 16, scalable: true }), squares: code.getModuleCount() };
   }
 
-  return { REPLACE_AT, MAX_CYCLES, canonical, fingerprint, healthFrom, forecast, encode, decode, siteRoot, esc, num, contactHref, qrSvg };
+  return { REPLACE_AT, MAX_CYCLES, healthFrom, forecast, siteRoot, esc, num, contactHref, qr };
 })();
 if (typeof module !== "undefined") module.exports = SLP;

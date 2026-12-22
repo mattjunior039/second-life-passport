@@ -83,6 +83,12 @@ const SLP = (() => {
     return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
+  // Reads "41,440 mWh", "87 %" and "87,6". A comma before exactly 3 digits separates thousands.
+  function num(text) {
+    const found = String(text ?? "").replace(/,(?=\d{3}(\D|$))/g, "").replace(",", ".").match(/\d+(\.\d+)?/);
+    return found ? Number(found[0]) : null;
+  }
+
   // Only addresses that can't run code: a plain email, or an https link.
   function contactHref(contact) {
     const text = String(contact ?? "").trim();
@@ -97,6 +103,6 @@ const SLP = (() => {
     return qr.createSvgTag({ cellSize: cell, margin: 2, scalable: true });
   }
 
-  return { REPLACE_AT, MAX_CYCLES, canonical, fingerprint, healthFrom, forecast, encode, decode, siteRoot, esc, contactHref, qrSvg };
+  return { REPLACE_AT, MAX_CYCLES, canonical, fingerprint, healthFrom, forecast, encode, decode, siteRoot, esc, num, contactHref, qrSvg };
 })();
 if (typeof module !== "undefined") module.exports = SLP;

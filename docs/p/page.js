@@ -32,5 +32,37 @@ window.addEventListener("hashchange", function () { location.reload(); });
 
   var verdict = PASS.verdict(opened, shops);
   var result = VIEW.result(verdict, opened);
-  app.innerHTML = verdict.level === "red" ? '<section class="hero">' + result + "</section>" : VIEW.passport(opened.record, result);
+  app.innerHTML = verdict.level === "red" ? '<section class="hero">' + result + "</section>" : VIEW.passport(opened.record, result, id === "SLP-0042" && !hash.get("s"));
+  if (verdict.level === "red") return;
+
+  // The buyer's check
+  function byId(name) { return document.getElementById(name); }
+  function each(selector, run) { Array.prototype.forEach.call(app.querySelectorAll(selector), run); }
+
+  each("[data-go-check]", function (button) {
+    button.addEventListener("click", function () { byId("check").scrollIntoView({ behavior: "smooth" }); byId("check").focus({ preventScroll: true }); });
+  });
+  function showDevice() {
+    each("#check [data-for]", function (part) { part.hidden = part.dataset.for.split(" ").indexOf(byId("device").value) < 0; });
+  }
+  byId("device").addEventListener("change", showDevice);
+
+  function compare() {
+    var windows = byId("device").value === "windows", full = SLP.num(byId("full").value), design = SLP.num(byId("design").value);
+    var laptop = {
+      serial: byId("serial").value,
+      health: !windows ? SLP.num(byId("health").value) : full && design ? SLP.healthFrom({ full: full, design: design }) : null,
+      cycles: SLP.num(byId("cycles").value)
+    };
+    byId("findings").innerHTML = VIEW.findings(CHECK.compare(opened.record, laptop), opened.record, laptop);
+  }
+  byId("laptop").addEventListener("submit", function (event) { event.preventDefault(); compare(); });
+  each("[data-try]", function (button) {
+    button.addEventListener("click", function () {
+      var numbers = button.dataset.try.split(",");
+      byId("device").value = "chromebook"; showDevice();
+      byId("serial").value = numbers[0]; byId("health").value = numbers[1]; byId("cycles").value = numbers[2];
+      compare();
+    });
+  });
 })();

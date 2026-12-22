@@ -13,7 +13,7 @@ const VIEW = (() => {
     const unconfirmed = `<p class="says">Not confirmed: what the shop says</p>`;
     switch (verdict.kind) {
       case "listed": return badge("ok", `✅ Signed by ${esc(verdict.name)}`) +
-        `<p class="says">We know this shop, and nothing changed since it signed. It could still be wrong, so <a href="#check">check the laptop yourself</a>.</p>`;
+        `<p class="says">We know this shop, and nothing changed since it signed. It could still be wrong, so <button type="button" class="link" data-go-check>check the laptop yourself</button>.</p>`;
       case "unlisted": return badge("warn", "⚠️ We don't know this shop") +
         alert("warn", `It calls itself “${shop}”.`, `Ask the shop for its code and check that it is <b class="code">${code}</b>.`) + unconfirmed;
       case "nolist": return badge("warn", "⚠️ Signed, but we couldn't check the shop list") +
@@ -21,7 +21,7 @@ const VIEW = (() => {
       case "impostor": return badge("bad", "⛔ Wrong signature") +
         alert("bad", "This uses the name of a shop we know, but that shop didn't sign it.", DONT_RELY);
       case "changed": return badge("bad", "⛔ Changed or cut off") +
-        alert("bad", "This passport was changed or cut off after it was signed.", `Scan the label again. If you still see this: ${DONT_RELY}`);
+        alert("bad", "This passport was changed or cut off after it was signed.", `Scan the label again. If you still see this, don't rely on it. You can still <a href="../health-check/">check the laptop yourself</a>.`);
       case "unsigned": return badge("bad", "⛔ Not signed") +
         alert("bad", "Nobody signed this. Anyone could have made it.", DONT_RELY);
       default: return badge("bad", "This passport can't be read") +
@@ -47,7 +47,51 @@ const VIEW = (() => {
   </section>`;
   }
 
-  function passport(record, resultHtml) {
+  const field = (id, label, hint) => `<div><label for="${id}">${label}</label><input id="${id}" autocomplete="off" placeholder="${hint}"></div>`;
+
+  // The buyer's own check. page.js shows the steps and fields for the chosen laptop and compares the numbers.
+  const checkCard = sample => `
+  <section class="card" id="check" tabindex="-1">
+    <h2><span class="ico">🔎</span> Check this laptop yourself</h2>
+    <p class="says">Read these numbers off the laptop in front of you. Nothing you type leaves this page.</p>
+    <label for="device">What kind of laptop is it?</label>
+    <select id="device"><option value="chromebook">Chromebook</option><option value="windows">Windows</option><option value="mac">Mac</option></select>
+    <ol class="steps" data-for="chromebook">
+      <li><b>Serial number:</b> on the label underneath, next to “S/N”. Or press <b>Alt + V</b> on the sign-in screen.</li>
+      <li><b>Battery:</b> open the launcher, search for <b>Diagnostics</b>, and read <b>Battery health</b> and <b>Cycle count</b>.</li>
+    </ol>
+    <ol class="steps" data-for="windows" hidden>
+      <li><b>Serial number:</b> on the label underneath, next to “S/N”.</li>
+      <li><b>Battery:</b> open <b>Command Prompt</b>, type <span class="code">powercfg /batteryreport</span> and open the file it names. Look under “Installed batteries”. If the cycle count is “-”, leave it blank.</li>
+    </ol>
+    <ol class="steps" data-for="mac" hidden>
+      <li>Hold <b>Option</b>, open the Apple menu and choose <b>System Information</b>.</li>
+      <li><b>Serial number:</b> on the first page. <b>Battery:</b> under <b>Power</b>, read <b>Maximum Capacity</b> and <b>Cycle Count</b>.</li>
+    </ol>
+    <form id="laptop">
+      ${field("serial", "Last 4 of the serial number", "like 7K3P")}
+      <div data-for="chromebook mac">${field("health", "Battery health %", "like 90")}</div>
+      <div class="two" data-for="windows" hidden>${field("full", "Full charge capacity", "like 41,440 mWh")}${field("design", "Design capacity", "like 45,000 mWh")}</div>
+      ${field("cycles", "Cycle count", "like 250")}
+      <button class="btn primary" style="margin-top:14px">Compare with the passport</button>
+    </form>
+    ${sample ? `<p class="says">No laptop to test? Try a made-up one:</p>
+    <div class="two"><button type="button" class="btn" data-try="4F2K,86,392">The right laptop</button><button type="button" class="btn" data-try="9XQ1,62,810">A swapped laptop</button></div>` : ""}
+    <div id="findings" aria-live="polite"></div>
+    <p class="says">Also look at the address bar. The address must start with <b>mattjunior039.github.io/second-life-passport</b>.</p>
+  </section>`;
+
+  const LEVELS = { red: ["bad", "⛔"], amber: ["warn", "⚠️"], green: ["ok", "✅"], grey: ["grey", "❓"] };
+  function findings(list, record, laptop) {
+    const row = (name, passport, seen) => `<div class="row"><span class="k">${name}</span><span class="v">${esc(passport)} → ${esc(seen)}</span></div>`;
+    return list.map(f => `<div class="alert ${LEVELS[f.level][0]}">${LEVELS[f.level][1]} <b>${esc(f.text)}</b></div>`).join("") +
+      `<p class="says">Passport → this laptop</p>` +
+      row("Serial ends in", record.serial, laptop.serial.trim().slice(-4).toUpperCase() || "blank") +
+      row("Battery health", record.health + "%", laptop.health === null ? "blank" : laptop.health + "%") +
+      row("Charge cycles", record.cycles ?? "not reported", laptop.cycles ?? "blank");
+  }
+
+  function passport(record, resultHtml, sample = false) {
     const when = new Date(record.date + "T12:00");
     const date = isNaN(when) ? "" : when.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
     const initials = (record.fixer || record.shop).split(/\s+/).map(s => [...s][0]).join("").slice(0, 2).toUpperCase();
@@ -64,6 +108,7 @@ const VIEW = (() => {
     <div class="meta">Passport ${esc(record.id)} · signed ${esc(date)} · serial ends in <b>${esc(record.serial)}</b></div>
   </section>
   ${battery(record)}
+  ${checkCard(sample)}
   <section class="card">
     <h2><span class="ico">🔒</span> Data wipe</h2>
     <div class="row"><span class="k">Previous owner's data</span><span class="v">The shop says it was erased</span></div>
@@ -93,6 +138,6 @@ const VIEW = (() => {
   </section>`;
   }
 
-  return { result, passport };
+  return { result, passport, findings };
 })();
 if (typeof module !== "undefined") module.exports = VIEW;

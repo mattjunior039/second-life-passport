@@ -43,3 +43,9 @@ test("results use the agreed wording", () => {
   assert.match(text("unsigned"), /Nobody signed this\. Anyone could have made it/);
   assert.match(text("unreadable"), /This passport can't be read/);
 });
+test("the check links don't replace the address, which holds the passport", () => {
+  assert.doesNotMatch(VIEW.result({ level: "green", kind: "listed", name: "A" }, { record: REC }) + VIEW.passport(REC, "", true), /href="#/);
+});
+test("only the sample offers made-up laptops to try", () => {
+  assert.match(VIEW.passport(REC, "", true), /A swapped laptop/); assert.doesNotMatch(VIEW.passport(REC, ""), /A swapped laptop/);
+});

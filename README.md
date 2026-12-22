@@ -4,7 +4,7 @@
 
 **Try it:** https://mattjunior039.github.io/second-life-passport/ (press "Check a laptop", then "Open a sample report")
 
-Student prototype, started for the KnoPro × Lenovo *Second Life, Smarter Tech* Challenge. Not affiliated with or endorsed by Lenovo. See [what changed in December](PATCH_NOTES.md).
+Student prototype, started as a school assignment. Not affiliated with or endorsed by Lenovo. See [what changed in December](PATCH_NOTES.md).
 
 ## Check any laptop
 
